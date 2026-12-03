@@ -134,7 +134,7 @@ function creditList(system: SystemInfo | null, gpuSummary: string): CreditEntry[
       roleKey: 'about.credits.libvips',
       version: system?.imaging.libvips ?? '',
       url: 'https://www.libvips.org',
-      tone: 'green',
+      tone: 'slate',
       note: ''
     },
     {
@@ -158,7 +158,7 @@ function creditList(system: SystemInfo | null, gpuSummary: string): CreditEntry[
       roleKey: 'about.credits.chromium',
       version: system?.runtime.chrome ?? '',
       url: 'https://www.chromium.org',
-      tone: 'amber',
+      tone: 'slate',
       note: ''
     },
     {
@@ -190,7 +190,7 @@ function creditList(system: SystemInfo | null, gpuSummary: string): CreditEntry[
       roleKey: 'about.credits.plex',
       version: '',
       url: 'https://www.ibm.com/plex/',
-      tone: 'rose',
+      tone: 'slate',
       note: 'SIL Open Font License 1.1'
     }
   ]
@@ -376,7 +376,7 @@ export function AboutPanel(props: AboutPanelProps): React.JSX.Element {
       <Paragraph style={{ marginTop: 16 }}>{t('about.intro')}</Paragraph>
 
       <div className="bico-section-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <Glyph bare size="sm" tone="amber" icon={<RocketOutlined />} />
+        <Glyph bare size="sm" tone="slate" icon={<RocketOutlined />} />
         {t('about.section.highlights')}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -409,7 +409,7 @@ export function AboutPanel(props: AboutPanelProps): React.JSX.Element {
           {t('about.link.repository')}
         </Button>
         <Button
-          icon={<Glyph bare size="sm" tone="rose" icon={<BugOutlined />} />}
+          icon={<Glyph bare size="sm" tone="slate" icon={<BugOutlined />} />}
           onClick={() => openLink(ISSUES_URL)}
         >
           {t('about.link.issues')}
@@ -524,7 +524,7 @@ export function AboutPanel(props: AboutPanelProps): React.JSX.Element {
       onCancel={onClose}
       title={
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <Glyph size="sm" tone="accent" icon={<InfoCircleOutlined />} />
+          <Glyph size="sm" tone="slate" icon={<InfoCircleOutlined />} />
           <span className="bico-truncate">{t('about.title')}</span>
         </span>
       }
@@ -545,7 +545,7 @@ export function AboutPanel(props: AboutPanelProps): React.JSX.Element {
               key: 'about',
               label: (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  <Glyph bare size="sm" tone="accent" icon={<InfoCircleOutlined />} />
+                  <Glyph bare size="sm" tone="slate" icon={<InfoCircleOutlined />} />
                   {t('about.tab.about')}
                 </span>
               ),

@@ -123,6 +123,10 @@ export async function collectSystemInfo(refresh = false): Promise<SystemInfo> {
       libvips: sharp?.versions.vips ?? 'unavailable',
       simd: sharp ? safeSimd(sharp) : false,
       concurrency: sharp ? sharp.concurrency() : 0,
+      // Filled in by the IPC handler, which is the only place that holds the
+      // pool. Collecting it here would mean importing the pool into a module
+      // that is otherwise free of process state.
+      workers: 0,
       formats
     },
     paths: {

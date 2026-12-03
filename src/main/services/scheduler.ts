@@ -219,6 +219,23 @@ class Scheduler {
       const file = run.files[index]
       if (!file) return
 
+      // Tells the queue which rows are in flight. Without it every row read
+      // Queued until the moment it finished, so a slow image looked stuck.
+      events.onJob({
+        runId: run.id,
+        fileId: file.id,
+        index,
+        total: run.files.length,
+        state: 'running',
+        backend: preferGpu ? 'gpu' : 'cpu',
+        device: '',
+        originalSize: file.size,
+        outputSize: 0,
+        durationMs: 0,
+        outputs: [],
+        error: null
+      })
+
       const result = await this.processOne(run, pool, file, index, preferGpu, laneIndex)
       this.record(run, result, index, events)
     }

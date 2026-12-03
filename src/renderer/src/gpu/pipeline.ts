@@ -921,11 +921,8 @@ export class GpuPipeline {
       // texture that is never released is a leak that only shows up as a device
       // out of memory error several hundred images later. The staging buffer is
       // the largest allocation of them all, so it is tracked outside the try and
-      // cleared here to make a second release impossible.
-      if (staging !== null) {
-        this.pool.releaseBuffer(staging)
-        staging = null
-      }
+      // released exactly once here.
+      if (staging !== null) this.pool.releaseBuffer(staging)
       overlay?.close()
       for (const buffer of retiredBuffers) this.pool.releaseBuffer(buffer)
       for (const texture of held) this.pool.releaseTexture(texture)

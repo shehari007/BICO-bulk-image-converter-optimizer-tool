@@ -1,5 +1,51 @@
 import { QUEUE_THUMBNAIL_SIZE, useAppStore } from './useAppStore'
-import type { LogRecord } from '@shared/types'
+import type { Inspection } from './useAppStore'
+import type { JobUpdate, LogRecord } from '@shared/types'
+
+/**
+ * Per row updates are coalesced and applied together.
+ *
+ * A run over ten thousand files sends twenty thousand job updates, and the
+ * import beforehand sends ten thousand thumbnails. Applied one at a time, each
+ * of those copied the whole queue and rerendered everything subscribed to it,
+ * which is quadratic in the queue length and is what made a large run stutter
+ * long before the converter itself was the bottleneck. Collected here, keyed by
+ * file so a later update for the same row replaces an earlier one, they reach
+ * the store a few dozen times a second in a single pass.
+ */
+const FLUSH_INTERVAL_MS = 40
+const pendingInspections = new Map<string, Inspection>()
+const pendingJobs = new Map<string, JobUpdate>()
+let flushTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Applies everything collected so far. Safe to call at any time. */
+export function flushPendingUpdates(): void {
+  if (flushTimer !== null) {
+    clearTimeout(flushTimer)
+    flushTimer = null
+  }
+  if (pendingInspections.size === 0 && pendingJobs.size === 0) return
+
+  const inspections = new Map(pendingInspections)
+  const jobs = new Map(pendingJobs)
+  pendingInspections.clear()
+  pendingJobs.clear()
+  useAppStore.getState().applyBatch(inspections, jobs)
+}
+
+function scheduleFlush(): void {
+  if (flushTimer === null) flushTimer = setTimeout(flushPendingUpdates, FLUSH_INTERVAL_MS)
+}
+
+/** Drops anything still waiting, used when the queue it belongs to is cleared. */
+export function discardPendingUpdates(): void {
+  if (flushTimer !== null) {
+    clearTimeout(flushTimer)
+    flushTimer = null
+  }
+  pendingInspections.clear()
+  pendingJobs.clear()
+}
 
 /** Ring buffer of recent log lines for the diagnostics panel. */
 const LOG_LIMIT = 400
@@ -52,14 +98,14 @@ class ThumbnailLoader {
         window.bico.files.probe(fileId)
       ])
         .then(([thumbnail, probe]) => {
-          const store = useAppStore.getState()
-          store.setThumbnail(fileId, thumbnail?.dataUrl ?? null)
-          store.setProbe(fileId, probe)
+          pendingInspections.set(fileId, { thumbnail: thumbnail?.dataUrl ?? null, probe })
+          scheduleFlush()
         })
         .catch(() => {
           // A file that cannot be read still belongs in the queue, it just
           // shows the placeholder icon and fails loudly when the run reaches it.
-          useAppStore.getState().setThumbnail(fileId, null)
+          pendingInspections.set(fileId, { thumbnail: null, probe: null })
+          scheduleFlush()
         })
         .finally(() => {
           this.active -= 1
@@ -83,7 +129,8 @@ export function connectBridge(): () => void {
 
   const disposers = [
     window.bico.on.jobUpdate((update) => {
-      useAppStore.getState().applyJobUpdate(update)
+      pendingJobs.set(update.fileId, update)
+      scheduleFlush()
     }),
 
     window.bico.on.runProgress((progress) => {
@@ -91,6 +138,9 @@ export function connectBridge(): () => void {
     }),
 
     window.bico.on.runComplete((summary) => {
+      // The summary and the rows it describes have to agree the moment the
+      // report opens, so the last few row updates are applied first.
+      flushPendingUpdates()
       const state = useAppStore.getState()
       state.setSummary(summary)
       state.setPanel('summary')
@@ -112,6 +162,12 @@ export function connectBridge(): () => void {
 
     window.bico.on.openFiles((paths) => {
       void importPaths(paths)
+    }),
+
+    // The stylesheet reserves room for the macOS traffic lights, which are not
+    // drawn in full screen, so it needs to know when to give the room back.
+    window.bico.on.fullScreen((fullScreen) => {
+      document.documentElement.dataset.fullscreen = String(fullScreen)
     })
   ]
 
@@ -126,6 +182,7 @@ export function connectBridge(): () => void {
 
   return () => {
     for (const dispose of disposers) dispose()
+    discardPendingUpdates()
   }
 }
 

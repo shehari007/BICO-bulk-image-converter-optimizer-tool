@@ -104,11 +104,18 @@ export function buildTheme(
       colorText: palette.textPrimary,
       colorTextSecondary: palette.textSecondary,
       colorTextTertiary: palette.textMuted,
-      borderRadius: 10,
-      borderRadiusLG: 14,
-      borderRadiusSM: 8,
+      // Tight radii read as a tool. The 10 and 14 pixel corners of 3.0 made
+      // every control a pill and every panel a bubble.
+      borderRadius: 6,
+      borderRadiusLG: 8,
+      borderRadiusSM: 4,
       wireframe: false,
-      fontSize: compact ? 13 : 14,
+      // Desktop density. Fourteen pixel type and 32 pixel controls are web
+      // defaults; a tool people sit in for an hour wants more on screen.
+      fontSize: compact ? 12 : 13,
+      controlHeight: compact ? 26 : 30,
+      controlHeightSM: compact ? 22 : 24,
+      controlHeightLG: compact ? 32 : 36,
       // Both read the custom properties declared in styles/fonts.css, so the
       // Ant components and the hand written surfaces cannot drift onto
       // different faces.
@@ -125,19 +132,28 @@ export function buildTheme(
         headerPadding: '0 16px'
       },
       Card: { colorBgContainer: palette.surface, headerBg: 'transparent' },
+      // The queue is a list, not a spreadsheet: a header that reads as part of
+      // the page, quiet hover, and the selection in a tint of the accent.
       Table: {
-        headerBg: palette.surfaceRaised,
+        headerBg: palette.surface,
+        headerColor: palette.textSecondary,
         headerSplitColor: 'transparent',
+        headerSortActiveBg: palette.surface,
+        headerSortHoverBg: palette.surfaceRaised,
+        bodySortBg: 'transparent',
         rowHoverBg: palette.surfaceRaised,
+        rowSelectedBg: `color-mix(in srgb, ${paintedAccent} 12%, ${palette.surface})`,
+        rowSelectedHoverBg: `color-mix(in srgb, ${paintedAccent} 16%, ${palette.surface})`,
         borderColor: palette.border,
-        cellPaddingBlock: compact ? 8 : 12,
-        cellPaddingInline: 12
+        cellPaddingBlock: compact ? 4 : 6,
+        cellPaddingInline: 12,
+        cellFontSize: compact ? 12 : 13
       },
       Collapse: {
         headerBg: 'transparent',
         contentBg: 'transparent',
-        headerPadding: '12px 12px',
-        contentPadding: '4px 12px 14px'
+        headerPadding: '11px 16px',
+        contentPadding: '2px 16px 16px'
       },
       // The solid buttons and the selected segment are the Ant surfaces that
       // paint text straight onto a theme colour, so each takes the derived
@@ -149,6 +165,11 @@ export function buildTheme(
       // an outlined button on hover, where it is read against the page rather
       // than sat behind it, and the two want opposite adjustments.
       Button: {
+        // No drop shadow under buttons. It is a web landing page flourish and
+        // drew a coloured smear under the one button that already stood out.
+        primaryShadow: 'none',
+        defaultShadow: 'none',
+        dangerShadow: 'none',
         primaryColor: onAccent,
         colorPrimaryHover: accentShades.hover,
         colorPrimaryActive: accentShades.active,
@@ -251,6 +272,10 @@ export function applyCssVariables(
     ['--bico-surface', palette.surface],
     ['--bico-surface-raised', palette.surfaceRaised],
     ['--bico-surface-overlay', palette.surfaceOverlay],
+    // The panels around the work: title bar, inspector and status bar. One
+    // step off the content surface, so the queue reads as the document and
+    // everything else as the application around it.
+    ['--bico-chrome', palette.surfaceRaised],
     ['--bico-border', palette.border],
     ['--bico-text', palette.textPrimary],
     ['--bico-text-secondary', palette.textSecondary],

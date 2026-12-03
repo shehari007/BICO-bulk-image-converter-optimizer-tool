@@ -1,5 +1,4 @@
 import { ColorPicker, InputNumber, Segmented, Select, Slider } from 'antd'
-import { AimOutlined, ColumnWidthOutlined, ExpandOutlined } from '@ant-design/icons'
 import type {
   FitMode,
   GravityPosition,
@@ -9,7 +8,6 @@ import type {
 } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT, type TranslationKey, type Translate } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
 
 /**
@@ -20,8 +18,6 @@ import { Field, SectionHint, SwitchField } from './Field'
  * options interact in ways that are easy to get wrong, and reading the outcome
  * back in plain English catches a bad combination before a thousand files do.
  */
-
-const TONE = SECTION_TONES.resize
 
 const STRATEGY_KEYS: { key: TranslationKey; value: ResizeStrategy }[] = [
   { key: 'settings.resize.strategy.none', value: 'none' },
@@ -137,7 +133,7 @@ function describeResize(resize: ResizeSettings, t: Translate): string {
 const OUTCOME_STYLE: React.CSSProperties = {
   padding: '9px 11px',
   marginBottom: 14,
-  borderRadius: 10,
+  borderRadius: 6,
   fontSize: 12,
   lineHeight: 1.5,
   color: 'var(--bico-text)',
@@ -172,7 +168,7 @@ export function ResizeSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field label={t('settings.resize.strategy.label')} icon={<ColumnWidthOutlined />} tone={TONE}>
+      <Field label={t('settings.resize.strategy.label')}>
         <Select<ResizeStrategy>
           value={resize.strategy}
           options={STRATEGY_KEYS.map((entry) => ({ value: entry.value, label: t(entry.key) }))}
@@ -270,12 +266,7 @@ export function ResizeSection(): React.JSX.Element {
         <SectionHint>{t('settings.resize.locked')}</SectionHint>
       ) : (
         <>
-          <Field
-            label={t('settings.resize.fit.label')}
-            icon={<ExpandOutlined />}
-            tone={TONE}
-            hint={t('settings.resize.fit.hint')}
-          >
+          <Field label={t('settings.resize.fit.label')} hint={t('settings.resize.fit.hint')}>
             <Segmented<FitMode>
               block
               size="small"
@@ -287,8 +278,6 @@ export function ResizeSection(): React.JSX.Element {
 
           <Field
             label={t('settings.resize.position.label')}
-            icon={<AimOutlined />}
-            tone={TONE}
             hint={t('settings.resize.position.hint')}
           >
             <Select<GravityPosition>

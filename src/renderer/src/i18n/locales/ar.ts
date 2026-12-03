@@ -94,24 +94,24 @@ export const ar: TranslatedDictionary = {
   'welcome.fact.graphics': 'الرسوميات',
   'welcome.fact.graphicsNone': 'لا يوجد مهايئ صالح للاستخدام، والتحويل يجري على المعالج',
 
-  'welcome.highlight.threads.title': 'الواجهة لا تتجمّد',
-  'welcome.highlight.threads.body':
-    'يجري الترميز في تجمّع من خيوط العمل الأصيلة بحجم يناسب معالجك.',
-  'welcome.highlight.gpu.title': 'تسريع GPU',
-  'welcome.highlight.gpu.body':
-    'تعمل عمليات تغيير الحجم والمرشحات واللون كمظلّلات حوسبة على مُهايئ الرسوميات لديك، مع العودة إلى المعالج عند الحاجة.',
-  'welcome.highlight.formats.title': 'تسع صيغ إخراج',
-  'welcome.highlight.formats.body':
-    'من JPEG وPNG إلى AVIF وJPEG XL وJPEG 2000، ولكل منها عناصر تحكم خاصة بمُرمِّزها.',
-  'welcome.highlight.preview.title': 'شاهد النتيجة قبل التشغيل',
-  'welcome.highlight.preview.body':
-    'مقارنة حية بين ما قبل وما بعد بإعداداتك الحالية، مع حجم الناتج المتوقع.',
-  'welcome.highlight.languages.title': 'ثلاث لغات',
-  'welcome.highlight.languages.body':
-    'الإنجليزية والتركية والعربية في كل الواجهة، مع انعكاس التخطيط للعربية.',
-  'welcome.highlight.themes.title': 'ثماني سمات',
-  'welcome.highlight.themes.body':
-    'لوحات ألوان كاملة بدل تبديل لون التمييز فقط، وتُعاين كل واحدة حيًا قبل الاختيار.',
+  'welcome.highlight.speed.title': 'دفعات أسرع',
+  'welcome.highlight.speed.body':
+    'أصبح كل خيط عامل يرمّز في الوقت نفسه. في السابق لم تكن تُعالَج أكثر من أربع صور معًا مهما كان عدد الأنوية، لذا تنتهي الدفعة الكبيرة أسرع بنحو مرة ونصف على جهاز بعشر أنوية، والمكسب أكبر على الأجهزة الأكبر.',
+  'welcome.highlight.queue.title': 'طابور يواكب العمل',
+  'welcome.highlight.queue.body':
+    'تصل الصور المصغّرة والنتائج إلى القائمة على دفعات، فتُستورد عشرة آلاف صف وتُحدَّث وتُمرَّر بسلاسة عشرة صفوف.',
+  'welcome.highlight.sort.title': 'الفرز والتصفية',
+  'welcome.highlight.sort.body':
+    'افرز حسب الاسم أو الأبعاد أو الحجم أو الناتج أو الحالة، واعرف عدد الصور في كل مرشّح، وانقر نقرًا مزدوجًا على صف لمعاينته.',
+  'welcome.highlight.retry.title': 'أعد محاولة الفاشل فقط',
+  'welcome.highlight.retry.body':
+    'أعد تشغيل الصور الفاشلة وحدها من ملخص العملية أو من لوحة الأوامر، بالإعدادات المعروضة حاليًا.',
+  'welcome.highlight.reveal.title': 'تابع كل ملف',
+  'welcome.highlight.reveal.body':
+    'تُظهر الصفوف الصور التي يجري تحويلها الآن، ويفتح كل صف مكتمل نتيجته في مدير الملفات.',
+  'welcome.highlight.workspace.title': 'مساحة عمل أُعيد تصميمها',
+  'welcome.highlight.workspace.body':
+    'تقع الإعدادات في لوحة فاحص بجانب الطابور، وتلتقي الألواح حافةً بحافة، ويُحفظ اللون لما يعنيه، وعلى macOS يصبح شريط الأدوات هو شريط العنوان. وفي الأساس Electron 45 وأحدث إصدار من sharp.',
 
   /* ================================================================ */
   /* Toolbar                                                           */
@@ -180,6 +180,7 @@ export const ar: TranslatedDictionary = {
   'stats.targetFormat.originalHint': 'لا يُطبَّق أي تغيير للحاوية.',
   'stats.throughput.value': '{rate} MB/s',
   'stats.throughput.label': 'يتبقى {duration}',
+  'stats.throughput.estimating': 'جارٍ تقدير الوقت المتبقي',
   'stats.estimate.label': 'الناتج المقدَّر',
   'stats.estimate.pending': 'جارٍ التقدير',
   'stats.estimate.smaller': 'أصغر بنسبة {percent}%',
@@ -212,8 +213,7 @@ export const ar: TranslatedDictionary = {
   'statusbar.output.folder': 'مجلد',
   'statusbar.output.archive': 'أرشيف',
   'statusbar.output.inPlace': 'في المكان، تُعاد كتابة كل ملف بجوار مصدره',
-  'statusbar.output.inPlaceDetail':
-    'يُستبدل كل ملف مصدر بنسخته المحوّلة. ولا يُنسخ شيء إلى مكان آخر.',
+  'statusbar.output.inPlaceDetail': 'يُستبدل كل ملف مصدر بنسخته المحوّلة. ولا يُنسخ شيء إلى مكان آخر.',
   'statusbar.output.label': '{label}:',
   'statusbar.output.revealHint': '{path}. انقر لعرضه في مدير الملفات.',
   'statusbar.output.noArchive': 'لم يُختَر أرشيف بعد',
@@ -262,6 +262,8 @@ export const ar: TranslatedDictionary = {
   'palette.command.clearQueue.keywords': 'إفراغ تفريغ الكل بداية empty reset remove all start over',
   'palette.command.start': 'بدء التحويل',
   'palette.command.start.keywords': 'تشغيل بدء معالجة دفعة run go begin process batch',
+  'palette.command.retryFailed': 'إعادة محاولة الصور الفاشلة',
+  'palette.command.retryFailed.keywords': 'إعادة محاولة أخطاء فشل again redo rerun errors failures',
   'palette.command.pause': 'إيقاف العملية مؤقتًا أو استئنافها',
   'palette.command.pause.keywords': 'تعليق متابعة استئناف hold continue suspend',
   'palette.command.cancel': 'إلغاء العملية',
@@ -302,6 +304,7 @@ export const ar: TranslatedDictionary = {
   /* ================================================================ */
 
   'summary.title': 'ملخص العملية',
+  'summary.retry': 'إعادة محاولة {count} فاشلة',
   'summary.result.cancelled': 'أُلغيت العملية',
   'summary.result.partial': 'انتهت مع بعض الإخفاقات',
   'summary.result.success': 'حُوِّلت كل الصور',
@@ -319,8 +322,7 @@ export const ar: TranslatedDictionary = {
   'summary.tile.sizeBefore': 'الحجم قبل',
   'summary.tile.sizeAfter': 'الحجم بعد',
   'summary.tile.saved': 'المُوفَّر',
-  'summary.tile.savedPercent': 'نسبة التوفير',
-  'summary.tile.savedPercentValue': '{percent} بالمئة',
+  'summary.tile.savedShare': 'أصغر بنسبة {percent}%',
 
   'summary.lanes.title': 'أين جرى العمل',
   'summary.lanes.empty': 'لم تكتمل أي صورة، فلا يوجد ما يُقسَّم.',
@@ -374,6 +376,9 @@ export const ar: TranslatedDictionary = {
   'queue.dimensions.value': '{width} × {height}',
   'queue.dimensions.reading': 'جارٍ القراءة',
   'queue.dimensions.readingHint': 'ما زال BICO يقرأ ترويسة هذا الملف.',
+  'queue.dimensions.unknown': 'غير معروف',
+  'queue.dimensions.unknownHint':
+    'تعذّر على BICO قراءة ترويسة هذا الملف. قد يكون تالفًا أو ليس صورة أصلًا.',
 
   'queue.output.pending': 'قيد الانتظار',
   'queue.output.none': 'لا شيء',
@@ -386,6 +391,8 @@ export const ar: TranslatedDictionary = {
   'queue.row.remove': 'إزالة من الطابور',
   'queue.row.removeNamed': 'إزالة {name}',
   'queue.row.thumbnailAlt': 'صورة مصغّرة لـ {name}',
+  'queue.row.reveal': 'إظهار الملف المحوَّل',
+  'queue.row.revealNamed': 'إظهار الملف المحوَّل لـ {name}',
 
   'queue.empty.filtered': 'لا توجد صور تطابق هذه التصفية.',
   'queue.empty.filteredHint': 'امسح حقل البحث أو اختر حالة أخرى.',
@@ -605,8 +612,7 @@ export const ar: TranslatedDictionary = {
   'settings.format.jpeg.trellis.hint':
     'يحسّن كل معامل مقابل كلفة تخزينه. بطيء، ويستحق بضع نقاط مئوية.',
   'settings.format.jpeg.overshoot.label': 'إزالة الهالات حول الحواف',
-  'settings.format.jpeg.overshoot.hint':
-    'يكبح الهالة حول الحواف الحادة التي تجعل النص يبدو متسخًا.',
+  'settings.format.jpeg.overshoot.hint': 'يكبح الهالة حول الحواف الحادة التي تجعل النص يبدو متسخًا.',
   'settings.format.jpeg.scans.label': 'تحسين المسحات التدريجية',
   'settings.format.jpeg.scans.hint': 'يبحث عن ترتيب أفضل للمسحات التدريجية. ويحتاج تفعيل التدريجي.',
 
@@ -722,8 +728,7 @@ export const ar: TranslatedDictionary = {
 
   'settings.resize.outcome.unchanged': 'تحتفظ كل صورة بأبعادها الأصلية بالبكسل.',
   'settings.resize.outcome.missingTarget': 'لم يُحدَّد حجم هدف، فتحتفظ الصور بأبعادها الأصلية.',
-  'settings.resize.outcome.exact.cover':
-    'تُحجَّم كل صورة وتُقتصّ لتملأ {width} × {height} بكسل تمامًا.',
+  'settings.resize.outcome.exact.cover': 'تُحجَّم كل صورة وتُقتصّ لتملأ {width} × {height} بكسل تمامًا.',
   'settings.resize.outcome.exact.contain':
     'تُلاءم كل صورة داخل {width} × {height} وتأخذ المساحة المتبقية لون الخلفية.',
   'settings.resize.outcome.exact.fill':
@@ -988,8 +993,7 @@ export const ar: TranslatedDictionary = {
 
   'settings.output.collision.label': 'إذا كان الملف موجودًا بالفعل',
   'settings.output.collision.rename': 'إعادة تسمية',
-  'settings.output.collision.renameHint':
-    'يُضاف عدّاد إلى الاسم، فلا يُمَسّ الملف الموجود إطلاقًا.',
+  'settings.output.collision.renameHint': 'يُضاف عدّاد إلى الاسم، فلا يُمَسّ الملف الموجود إطلاقًا.',
   'settings.output.collision.overwrite': 'استبدال',
   'settings.output.collision.overwriteHint':
     'يُستبدل كل ما هو موجود في ذلك المسار. لا تراجع عن ذلك ولا شيء يصل إلى سلة المحذوفات.',
@@ -1033,8 +1037,7 @@ export const ar: TranslatedDictionary = {
   'settings.output.skipIfLarger.hint': 'يُبقي ملف المصدر عندما يكون الملف المحوّل أكبر حجمًا.',
 
   'settings.output.zipLevel.label': 'ضغط الأرشيف',
-  'settings.output.zipLevel.hint':
-    'الصور المُرمَّزة لا تكاد تُضغط ثانيةً، لذا تخزّنها القيمة 0 كما هي.',
+  'settings.output.zipLevel.hint': 'الصور المُرمَّزة لا تكاد تُضغط ثانيةً، لذا تخزّنها القيمة 0 كما هي.',
   'settings.output.zipLevel.store': 'تخزين',
   'settings.output.zipLevel.max': 'أقصى',
 
@@ -1427,8 +1430,7 @@ export const ar: TranslatedDictionary = {
   'stats.activity.hint': 'الصور المنجزة في كل يوم من الأيام التسعين الماضية.',
   'stats.activity.chart':
     'الصور المحوّلة يوميًا خلال الأيام التسعين الماضية. أكثر الأيام نشاطًا {date} بواقع {images} صورة، و{total} خلال المدة كاملة.',
-  'stats.activity.chartQuiet':
-    'الصور المحوّلة يوميًا خلال الأيام التسعين الماضية. لم يُحوَّل أي شيء.',
+  'stats.activity.chartQuiet': 'الصور المحوّلة يوميًا خلال الأيام التسعين الماضية. لم يُحوَّل أي شيء.',
   'stats.activity.peak': 'أكثر الأيام ازدحامًا {date}، {images} صورة',
   'stats.activity.peakOne': 'أكثر الأيام ازدحامًا {date}، صورة واحدة',
   'stats.activity.quiet': 'لم يُحوَّل شيء في آخر تسعين يومًا',
@@ -1505,9 +1507,10 @@ export const ar: TranslatedDictionary = {
   'appearance.language.rtl': 'العربية تقلب أيضًا التخطيط كله ليصبح من اليمين إلى اليسار.',
 
   'appearance.theme.midnight.name': 'منتصف الليل',
-  'appearance.theme.midnight.description': 'كحلي عميق بميل بارد. الافتراضية.',
+  'appearance.theme.midnight.description': 'كحلي عميق بميل بارد.',
   'appearance.theme.graphite.name': 'غرافيت',
-  'appearance.theme.graphite.description': 'رمادي محايد بلا ميل لوني، لتقييم أعمال الألوان.',
+  'appearance.theme.graphite.description':
+    'رمادي محايد بلا ميل لوني، لتقييم أعمال الألوان. الافتراضية.',
   'appearance.theme.nord.name': 'Nord',
   'appearance.theme.nord.description': 'أزرق قطبي هادئ، مريح للعين في الجلسات الطويلة.',
   'appearance.theme.dracula.name': 'Dracula',
@@ -1569,6 +1572,7 @@ export const ar: TranslatedDictionary = {
   'diagnostics.env.imaging.simdOn': 'مفعّل',
   'diagnostics.env.imaging.simdOff': 'غير متاح',
   'diagnostics.env.imaging.threads': 'خيوط libvips',
+  'diagnostics.env.imaging.workers': 'عمّال معالجة الصور',
   'diagnostics.env.imaging.codecs': 'الترميزات',
   'diagnostics.env.imaging.codecsHint':
     'الأخضر يقرأ ويكتب، والعادي يقرأ فقط، والكهرماني ليس في هذه النسخة.',

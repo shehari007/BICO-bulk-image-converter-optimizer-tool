@@ -1,7 +1,6 @@
 import { Switch, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import type { ReactNode } from 'react'
-import { Glyph, type GlyphTone } from '../Glyph'
 
 /**
  * Layout primitives for the settings sidebar.
@@ -13,7 +12,8 @@ import { Glyph, type GlyphTone } from '../Glyph'
  *
  * Labels carry a little more weight and size than the hints under them, because
  * at this density the only thing separating a control from its explanation is
- * typographic contrast.
+ * typographic contrast. Labels carry no icons: a few of them had one and most
+ * did not, so the column read as ragged rather than ordered.
  */
 
 const LABEL_STYLE: React.CSSProperties = {
@@ -58,21 +58,16 @@ export interface FieldProps {
   help?: string
   /** Live value, right aligned on the label row. Reads well next to a slider. */
   value?: ReactNode
-  /** Optional bare glyph in front of the label, for controls worth finding fast. */
-  icon?: ReactNode
-  /** Tone of that glyph. Defaults to the section accent. */
-  tone?: GlyphTone
   children: ReactNode
 }
 
 /** A labelled control: label row on top, control, then the muted hint. */
 export function Field(props: FieldProps): React.JSX.Element {
-  const { label, hint, help, value, icon, tone, children } = props
+  const { label, hint, help, value, children } = props
 
   return (
     <div style={{ minWidth: 0, marginBottom: 12 }}>
       <div style={{ ...ROW_STYLE, marginBottom: 4 }}>
-        {icon === undefined ? null : <Glyph icon={icon} tone={tone} size="sm" bare />}
         <span className="bico-truncate" style={LABEL_STYLE}>
           {label}
         </span>
@@ -99,8 +94,6 @@ export interface SwitchFieldProps {
   label: string
   hint?: string
   help?: string
-  icon?: ReactNode
-  tone?: GlyphTone
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
@@ -108,7 +101,7 @@ export interface SwitchFieldProps {
 
 /** A single row toggle: label and hint on the left, switch on the right. */
 export function SwitchField(props: SwitchFieldProps): React.JSX.Element {
-  const { label, hint, help, icon, tone, checked, onChange, disabled } = props
+  const { label, hint, help, checked, onChange, disabled } = props
 
   return (
     <div
@@ -125,7 +118,6 @@ export function SwitchField(props: SwitchFieldProps): React.JSX.Element {
     >
       <div style={{ flex: '1 1 auto', minWidth: 0 }}>
         <div style={ROW_STYLE}>
-          {icon === undefined ? null : <Glyph icon={icon} tone={tone} size="sm" bare />}
           <span className="bico-truncate" style={LABEL_STYLE}>
             {label}
           </span>

@@ -48,6 +48,9 @@ export const queue = {
   'queue.dimensions.value': '{width} x {height}',
   'queue.dimensions.reading': 'Reading',
   'queue.dimensions.readingHint': "BICO is still reading this file's header.",
+  'queue.dimensions.unknown': 'Unknown',
+  'queue.dimensions.unknownHint':
+    "BICO could not read this file's header. It may be damaged, or not an image at all.",
 
   'queue.output.pending': 'Pending',
   'queue.output.none': 'None',
@@ -60,6 +63,8 @@ export const queue = {
   'queue.row.remove': 'Remove from the queue',
   'queue.row.removeNamed': 'Remove {name}',
   'queue.row.thumbnailAlt': 'Thumbnail of {name}',
+  'queue.row.reveal': 'Show the converted file',
+  'queue.row.revealNamed': 'Show the converted file for {name}',
 
   'queue.empty.filtered': 'No images match this filter.',
   'queue.empty.filteredHint': 'Clear the search field or pick a different status.',

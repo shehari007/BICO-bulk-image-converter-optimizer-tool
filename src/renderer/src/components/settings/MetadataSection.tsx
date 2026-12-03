@@ -1,12 +1,8 @@
 import { Input, InputNumber, Segmented } from 'antd'
-import { SafetyCertificateOutlined, TagsOutlined } from '@ant-design/icons'
 import type { MetadataPolicy, MetadataSettings } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
-
-const TONE = SECTION_TONES.metadata
 
 /**
  * One sentence per policy, written around what the user actually risks.
@@ -74,12 +70,7 @@ export function MetadataSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field
-        label={t('settings.metadata.policy.label')}
-        icon={<SafetyCertificateOutlined />}
-        tone={TONE}
-        hint={t(POLICY_HINT[metadata.policy])}
-      >
+      <Field label={t('settings.metadata.policy.label')} hint={t(POLICY_HINT[metadata.policy])}>
         <Segmented<MetadataPolicy>
           block
           size="small"
@@ -115,12 +106,7 @@ export function MetadataSection(): React.JSX.Element {
         />
       </Field>
 
-      <Field
-        label={t('settings.metadata.icc.label')}
-        icon={<TagsOutlined />}
-        tone={TONE}
-        hint={t('settings.metadata.icc.hint')}
-      >
+      <Field label={t('settings.metadata.icc.label')} hint={t('settings.metadata.icc.hint')}>
         <Input
           value={metadata.iccProfile}
           allowClear

@@ -7,7 +7,6 @@ import {
   Segmented,
   Select,
   Table,
-  Tag,
   Tooltip,
   Typography
 } from 'antd'
@@ -18,14 +17,14 @@ import {
   DeleteOutlined,
   FileImageOutlined,
   FilterOutlined,
-  InboxOutlined,
+  FolderOpenOutlined,
   SearchOutlined,
   SyncOutlined,
   TableOutlined
 } from '@ant-design/icons'
 import { savingsPercent } from '@shared/utils'
 import type { JobState, QueueView as QueueViewMode } from '@shared/types'
-import { clearQueue } from '../actions'
+import { clearQueue, outputPathOf, revealOutput } from '../actions'
 import { savePrefs } from '../store/bridge'
 import { useAppStore } from '../store/useAppStore'
 import type { QueueItem } from '../store/useAppStore'
@@ -47,13 +46,14 @@ const STATUS_FILTERS: { value: StatusFilter; labelKey: TranslationKey }[] = [
   { value: 'skipped', labelKey: 'queue.filter.skipped' }
 ]
 
-const STATE_TAGS: Record<JobState, { labelKey: TranslationKey; color: string }> = {
-  queued: { labelKey: 'status.queued', color: 'default' },
-  running: { labelKey: 'status.running', color: 'processing' },
-  done: { labelKey: 'status.done', color: 'success' },
-  failed: { labelKey: 'status.failed', color: 'error' },
-  skipped: { labelKey: 'status.skipped', color: 'warning' },
-  cancelled: { labelKey: 'status.cancelled', color: 'default' }
+/** The colour of each state lives in the stylesheet, keyed on data-state. */
+const STATE_TAGS: Record<JobState, { labelKey: TranslationKey }> = {
+  queued: { labelKey: 'status.queued' },
+  running: { labelKey: 'status.running' },
+  done: { labelKey: 'status.done' },
+  failed: { labelKey: 'status.failed' },
+  skipped: { labelKey: 'status.skipped' },
+  cancelled: { labelKey: 'status.cancelled' }
 }
 
 /**
@@ -64,21 +64,34 @@ const STATE_TAGS: Record<JobState, { labelKey: TranslationKey; color: string }> 
 const GRID_LIMIT = 300
 
 /** Smallest width the table can lay out before it starts scrolling sideways. */
-const TABLE_MIN_WIDTH = 880
-const TABLE_MIN_WIDTH_COMPACT = 640
+const TABLE_MIN_WIDTH = 920
+const TABLE_MIN_WIDTH_COMPACT = 660
 
-const HEADER_STYLE: React.CSSProperties = {
-  flex: '0 0 auto',
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: 8,
-  paddingBlock: 10,
-  paddingInline: 12,
-  borderBottom: '1px solid var(--bico-border)'
+/**
+ * Where each state sorts. In flight first, then the rows that need attention,
+ * then the ones that are finished with.
+ */
+const STATE_ORDER: Record<JobState, number> = {
+  running: 0,
+  failed: 1,
+  queued: 2,
+  skipped: 3,
+  cancelled: 4,
+  done: 5
 }
 
-const THUMB_SIZE = 48
+/**
+ * Natural ordering for file names, so img2 sorts before img10 the way a file
+ * manager lists them rather than the way a byte comparison would.
+ */
+const NAME_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' })
+
+function pixelsOf(item: QueueItem): number {
+  return item.probe ? item.probe.width * item.probe.height : -1
+}
+
+/** Small enough for a dense list, large enough to tell two photographs apart. */
+const THUMB_SIZE = 36
 
 /**
  * Keeps a column header readable to assistive technology without drawing it.
@@ -93,6 +106,22 @@ const VISUALLY_HIDDEN: React.CSSProperties = {
   overflow: 'hidden',
   clipPath: 'inset(50%)',
   whiteSpace: 'nowrap'
+}
+
+function countByStatus(items: readonly QueueItem[]): Record<StatusFilter, number> {
+  const counts: Record<StatusFilter, number> = {
+    all: items.length,
+    pending: 0,
+    done: 0,
+    failed: 0,
+    skipped: 0
+  }
+  for (const item of items) {
+    for (const filter of ['pending', 'done', 'failed', 'skipped'] as const) {
+      if (matchesStatus(item.state, filter)) counts[filter] += 1
+    }
+  }
+  return counts
 }
 
 function matchesStatus(state: JobState, filter: StatusFilter): boolean {
@@ -123,11 +152,12 @@ export function Thumbnail(props: QueueCellProps): React.JSX.Element {
       <img
         src={props.item.thumbnail}
         alt={t('queue.row.thumbnailAlt', { name: props.item.file.name })}
+        decoding="async"
         style={{
           width: THUMB_SIZE,
           height: THUMB_SIZE,
           objectFit: 'cover',
-          borderRadius: 8,
+          borderRadius: 4,
           display: 'block',
           background: 'var(--bico-surface-overlay)'
         }}
@@ -139,8 +169,8 @@ export function Thumbnail(props: QueueCellProps): React.JSX.Element {
     <Glyph
       icon={<FileImageOutlined />}
       tone="slate"
-      size="lg"
-      style={{ width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 8 }}
+      size="md"
+      style={{ width: THUMB_SIZE, height: THUMB_SIZE, borderRadius: 4 }}
     />
   )
 }
@@ -149,15 +179,26 @@ export interface StateTagProps {
   state: JobState
 }
 
-/** Shared by the table cell and the card so a status never reads two ways. */
+/**
+ * Shared by the table cell and the card so a status never reads two ways.
+ *
+ * A dot and a word rather than a filled pill: eight rows of green "Done"
+ * capsules made the finished files the loudest thing on screen, when the rows
+ * that need attention are the ones that failed.
+ */
 export function StateTag(props: StateTagProps): React.JSX.Element {
   const t = useT()
   const meta = STATE_TAGS[props.state]
 
   return (
-    <Tag color={meta.color} icon={props.state === 'running' ? <SyncOutlined spin /> : undefined}>
+    <span className="bico-state" data-state={props.state}>
+      {props.state === 'running' ? (
+        <SyncOutlined spin style={{ fontSize: 11 }} />
+      ) : (
+        <span className="bico-state-dot" aria-hidden="true" />
+      )}
       {t(meta.labelKey)}
-    </Tag>
+    </span>
   )
 }
 
@@ -171,16 +212,9 @@ export function BackendTag(props: QueueCellProps): React.JSX.Element {
 
   return (
     <Tooltip title={device || t(isGpu ? 'queue.backend.gpuHint' : 'queue.backend.cpuHint')}>
-      <Tag
-        variant="outlined"
-        style={{
-          color: tone,
-          borderColor: tone,
-          background: `color-mix(in srgb, ${tone} 14%, transparent)`
-        }}
-      >
+      <span className="bico-backend" style={{ color: tone }}>
         {t(isGpu ? 'backend.gpu' : 'backend.cpu')}
-      </Tag>
+      </span>
     </Tooltip>
   )
 }
@@ -202,10 +236,10 @@ export function OutputCell(props: QueueCellProps): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <div className="bico-mono">
+      <div className="bico-num">
         {formatBytes(item.outputSize, item.outputSize >= 1024 * 1024 ? 1 : 0)}
       </div>
-      <div className="bico-mono" style={{ fontSize: 11, color: tone }}>
+      <div className="bico-num" style={{ fontSize: 11, color: tone }}>
         {t(saved >= 0 ? 'queue.output.smaller' : 'queue.output.larger', {
           percent: n(Math.abs(Math.round(saved)))
         })}
@@ -230,6 +264,7 @@ export function QueueView(): React.JSX.Element {
   const selectedId = useAppStore((state) => state.selectedId)
   const select = useAppStore((state) => state.select)
   const removeItems = useAppStore((state) => state.removeItems)
+  const setPanel = useAppStore((state) => state.setPanel)
   const view = useAppStore((state) => state.prefs.queueView)
 
   const [search, setSearch] = useState('')
@@ -260,6 +295,8 @@ export function QueueView(): React.JSX.Element {
     return () => observer.disconnect()
   }, [hasItems])
 
+  const counts = useMemo(() => countByStatus(items), [items])
+
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase()
     return items.filter((item) => {
@@ -280,6 +317,7 @@ export function QueueView(): React.JSX.Element {
       {
         key: 'name',
         title: t('queue.column.file'),
+        sorter: (a: QueueItem, b: QueueItem) => NAME_COLLATOR.compare(a.file.name, b.file.name),
         render: (_: unknown, item: QueueItem) => (
           <Tooltip
             title={item.file.path}
@@ -308,11 +346,14 @@ export function QueueView(): React.JSX.Element {
       list.push({
         key: 'dimensions',
         title: t('queue.column.dimensions'),
-        width: 130,
+        // Wide enough for a four digit by four digit size in the mono face.
+        // At 130 every photograph from a phone was cut to "4,032 x 3,0...".
+        width: 156,
+        sorter: (a: QueueItem, b: QueueItem) => pixelsOf(a) - pixelsOf(b),
         render: (_: unknown, item: QueueItem) =>
           item.probe ? (
             <div style={{ minWidth: 0 }}>
-              <div className="bico-mono bico-truncate">
+              <div className="bico-num bico-truncate">
                 {t('queue.dimensions.value', {
                   width: n(item.probe.width),
                   height: n(item.probe.height)
@@ -329,6 +370,10 @@ export function QueueView(): React.JSX.Element {
                 {item.probe.format}
               </div>
             </div>
+          ) : item.inspected ? (
+            <Tooltip title={t('queue.dimensions.unknownHint')}>
+              <Text type="secondary">{t('queue.dimensions.unknown')}</Text>
+            </Tooltip>
           ) : (
             <Tooltip title={t('queue.dimensions.readingHint')}>
               <Text type="secondary">{t('queue.dimensions.reading')}</Text>
@@ -341,10 +386,11 @@ export function QueueView(): React.JSX.Element {
       {
         key: 'source',
         title: t('queue.column.source'),
-        width: 100,
+        width: 108,
         align: numericAlign,
+        sorter: (a: QueueItem, b: QueueItem) => a.file.size - b.file.size,
         render: (_: unknown, item: QueueItem) => (
-          <span className="bico-mono">
+          <span className="bico-num">
             {formatBytes(item.file.size, item.file.size >= 1024 * 1024 ? 1 : 0)}
           </span>
         )
@@ -354,12 +400,14 @@ export function QueueView(): React.JSX.Element {
         title: t('queue.column.output'),
         width: 116,
         align: numericAlign,
+        sorter: (a: QueueItem, b: QueueItem) => a.outputSize - b.outputSize,
         render: (_: unknown, item: QueueItem) => <OutputCell item={item} />
       },
       {
         key: 'state',
         title: t('queue.column.status'),
-        width: 112,
+        width: 120,
+        sorter: (a: QueueItem, b: QueueItem) => STATE_ORDER[a.state] - STATE_ORDER[b.state],
         render: (_: unknown, item: QueueItem) => <StateTag state={item.state} />
       }
     )
@@ -376,22 +424,41 @@ export function QueueView(): React.JSX.Element {
     list.push({
       key: 'actions',
       title: <span style={VISUALLY_HIDDEN}>{t('queue.column.actions')}</span>,
-      width: 56,
+      width: 88,
       align: 'center',
-      render: (_: unknown, item: QueueItem) => (
-        <Tooltip title={t('queue.row.remove')}>
-          <Button
-            type="text"
-            size="small"
-            aria-label={t('queue.row.removeNamed', { name: item.file.name })}
-            icon={<Glyph bare icon={<DeleteOutlined />} tone="rose" size="sm" />}
-            onClick={(event) => {
-              event.stopPropagation()
-              removeItems([item.file.id])
-            }}
-          />
-        </Tooltip>
-      )
+      render: (_: unknown, item: QueueItem) => {
+        const output = item.state === 'done' ? outputPathOf(item.outputs) : null
+        return (
+          <span className="bico-row-actions">
+            {output && (
+              <Tooltip title={t('queue.row.reveal')}>
+                <Button
+                  type="text"
+                  size="small"
+                  aria-label={t('queue.row.revealNamed', { name: item.file.name })}
+                  icon={<Glyph bare icon={<FolderOpenOutlined />} tone="slate" size="sm" />}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    revealOutput(item.file.id)
+                  }}
+                />
+              </Tooltip>
+            )}
+            <Tooltip title={t('queue.row.remove')}>
+              <Button
+                type="text"
+                size="small"
+                aria-label={t('queue.row.removeNamed', { name: item.file.name })}
+                icon={<Glyph bare icon={<DeleteOutlined />} tone="rose" size="sm" />}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  removeItems([item.file.id])
+                }}
+              />
+            </Tooltip>
+          </span>
+        )
+      }
     })
 
     return list
@@ -415,7 +482,7 @@ export function QueueView(): React.JSX.Element {
 
   const emptyFiltered = (
     <div style={{ display: 'grid', justifyItems: 'center', gap: 10, padding: '32px 16px' }}>
-      <Glyph icon={<FilterOutlined />} tone="amber" size="xl" />
+      <Glyph icon={<FilterOutlined />} tone="slate" size="xl" />
       <Text strong>{t('queue.empty.filtered')}</Text>
       <Text type="secondary">{t('queue.empty.filteredHint')}</Text>
     </div>
@@ -423,13 +490,8 @@ export function QueueView(): React.JSX.Element {
 
   return (
     <div className="bico-queue">
-      <div style={HEADER_STYLE}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <Glyph icon={<InboxOutlined />} tone="accent" size="md" />
-          <Text strong style={{ whiteSpace: 'nowrap' }}>
-            {countLabel}
-          </Text>
-        </span>
+      <div className="bico-queue-bar">
+        <span className="bico-queue-count">{countLabel}</span>
 
         <Segmented<QueueViewMode>
           value={view}
@@ -456,9 +518,15 @@ export function QueueView(): React.JSX.Element {
           aria-label={t('queue.filter.aria')}
           options={STATUS_FILTERS.map((entry) => ({
             value: entry.value,
-            label: t(entry.labelKey)
+            label: (
+              <span className="bico-option-count">
+                <span className="bico-truncate">{t(entry.labelKey)}</span>
+                <span className="bico-mono">{n(counts[entry.value])}</span>
+              </span>
+            )
           }))}
-          style={{ minWidth: 132 }}
+          popupMatchSelectWidth={false}
+          style={{ minWidth: 150 }}
         />
 
         <Popconfirm
@@ -494,13 +562,22 @@ export function QueueView(): React.JSX.Element {
             }}
             locale={{ emptyText: emptyFiltered }}
             rowClassName={(item) => (item.file.id === selectedId ? 'ant-table-row-selected' : '')}
-            onRow={(item) => ({ onClick: () => select(item.file.id) })}
+            onRow={(item) => ({
+              onClick: () => select(item.file.id),
+              // A second click is the quickest way from a row to seeing what
+              // the current settings will do to it.
+              onDoubleClick: () => {
+                select(item.file.id)
+                setPanel('preview')
+              }
+            })}
+            showSorterTooltip={false}
           />
         ) : filtered.length === 0 ? (
           <Empty
             style={{ marginTop: 48 }}
             description={t('queue.empty.filtered')}
-            image={<Glyph icon={<FilterOutlined />} tone="amber" size="xl" />}
+            image={<Glyph icon={<FilterOutlined />} tone="slate" size="xl" />}
           />
         ) : (
           <>
@@ -513,6 +590,10 @@ export function QueueView(): React.JSX.Element {
                   title={item.file.path}
                   className={item.file.id === selectedId ? 'bico-card is-selected' : 'bico-card'}
                   onClick={() => select(item.file.id)}
+                  onDoubleClick={() => {
+                    select(item.file.id)
+                    setPanel('preview')
+                  }}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault()
@@ -525,6 +606,8 @@ export function QueueView(): React.JSX.Element {
                       className="bico-card-thumb"
                       src={item.thumbnail}
                       alt={t('queue.row.thumbnailAlt', { name: item.file.name })}
+                      decoding="async"
+                      loading="lazy"
                     />
                   ) : (
                     <div
@@ -550,7 +633,7 @@ export function QueueView(): React.JSX.Element {
                             })
                           : item.file.ext.toUpperCase()}
                       </span>
-                      <span className="bico-mono">
+                      <span className="bico-num">
                         {item.outputSize > 0
                           ? formatBytes(item.outputSize, item.outputSize >= 1024 * 1024 ? 1 : 0)
                           : formatBytes(item.file.size, item.file.size >= 1024 * 1024 ? 1 : 0)}

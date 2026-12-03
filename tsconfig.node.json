@@ -20,10 +20,9 @@
     "verbatimModuleSyntax": false,
     "noEmit": true,
     "outDir": "./node_modules/.tmp/tsc-node",
-    "baseUrl": ".",
     "paths": {
-      "@shared/*": ["src/shared/*"],
-      "@main/*": ["src/main/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@main/*": ["./src/main/*"]
     }
   },
   "include": [

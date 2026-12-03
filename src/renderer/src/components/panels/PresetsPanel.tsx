@@ -530,7 +530,7 @@ export function PresetsPanel(props: PresetsPanelProps): React.JSX.Element {
             minWidth: 0,
             maxHeight: '54vh',
             border: '1px solid var(--bico-border)',
-            borderRadius: 12
+            borderRadius: 8
           }}
         >
           <List
@@ -642,7 +642,7 @@ export function PresetsPanel(props: PresetsPanelProps): React.JSX.Element {
         style={{
           marginBlockStart: 20,
           padding: 14,
-          borderRadius: 14,
+          borderRadius: 8,
           border: '1px solid var(--bico-border)',
           background: 'var(--bico-surface-raised)'
         }}
@@ -662,7 +662,7 @@ export function PresetsPanel(props: PresetsPanelProps): React.JSX.Element {
         <div
           style={{
             padding: '10px 12px',
-            borderRadius: 10,
+            borderRadius: 6,
             marginBlockEnd: 10,
             background: 'var(--bico-surface)',
             borderInlineStart: '3px solid var(--bico-accent)'

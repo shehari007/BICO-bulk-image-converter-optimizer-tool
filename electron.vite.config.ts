@@ -64,7 +64,7 @@ export default defineConfig({
       // Two entry points: the Electron main process and the sharp worker that
       // the pool spawns with worker_threads. Both are emitted as CommonJS so
       // that native addons such as sharp resolve through require().
-      rollupOptions: {
+      rolldownOptions: {
         input: {
           index: r('src/main/index.ts'),
           'workers/image.worker': r('src/main/workers/image.worker.ts')
@@ -85,7 +85,7 @@ export default defineConfig({
       }
     },
     build: {
-      rollupOptions: {
+      rolldownOptions: {
         input: { index: r('src/preload/index.ts') },
         output: { entryFileNames: '[name].js' }
       },
@@ -102,33 +102,49 @@ export default defineConfig({
     },
     plugins: [react(), cspPlugin()],
     build: {
-      rollupOptions: {
+      rolldownOptions: {
         input: { index: r('src/renderer/index.html') },
         output: {
           // Ant Design is by far the largest dependency, and it changes only
           // when the lockfile does. Splitting it out keeps the application
           // chunk small enough to read in a diff and lets the two be parsed in
           // parallel on startup.
-          manualChunks(id: string) {
-            if (!id.includes('node_modules')) return undefined
-            if (id.includes('@ant-design') || id.includes('/antd/') || id.includes('@rc-component')) {
-              return 'antd'
-            }
-            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/scheduler/')) {
-              return 'react'
-            }
-            return 'vendor'
+          //
+          // Rolldown, which Vite 8 bundles with, still accepts a manualChunks
+          // function but only as a compatibility shim, and that shim folded
+          // react-dom into the antd chunk. Explicit groups say the same thing
+          // in the form it actually honours; priority decides a module that
+          // more than one group would match.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 30
+              },
+              {
+                name: 'antd',
+                test: /node_modules[\\/](antd|@ant-design|@rc-component|rc-[^\\/]+)[\\/]/,
+                priority: 20
+              },
+              { name: 'vendor', test: /node_modules[\\/]/, priority: 10 }
+            ]
           }
         }
       },
       // Electron ships a known Chromium, so there is no reason to down level
-      // modern syntax the way a browser build would.
-      target: 'chrome138',
+      // modern syntax the way a browser build would. Electron 45 is Chromium 156.
+      target: 'chrome156',
+      // electron-vite leaves the renderer unminified by default, which shipped
+      // 3.7 MB of JavaScript for Chromium to parse before the first paint.
+      // Oxc minification brings that down to well under half, and the source
+      // maps below still make a stack trace from a bug report readable.
+      minify: true,
       sourcemap: true,
-      // Sized just above the Ant Design chunk. A permanent warning about a
-      // vendor library teaches everyone to ignore warnings, so the threshold is
-      // set where it will only fire if the application code itself balloons.
-      chunkSizeWarningLimit: 2400
+      // Sized just above the minified Ant Design chunk. A permanent warning
+      // about a vendor library teaches everyone to ignore warnings, so the
+      // threshold is set where it will only fire if the application balloons.
+      chunkSizeWarningLimit: 1200
     },
     worker: {
       format: 'es'

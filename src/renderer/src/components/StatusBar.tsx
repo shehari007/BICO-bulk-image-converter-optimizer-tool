@@ -40,7 +40,9 @@ export function StatusBar(): React.JSX.Element {
   const { n } = useLocale()
 
   const gpu = useAppStore((state) => state.gpu)
-  const concurrency = useAppStore((state) => state.system?.imaging.concurrency ?? 0)
+  // The pool size, not the libvips thread count. The two were conflated, so
+  // this read "4 worker threads" on a machine running nine image workers.
+  const concurrency = useAppStore((state) => state.system?.imaging.workers ?? 0)
   const progress = useAppStore((state) => state.progress)
   const target = useAppStore((state) => state.settings.output.target)
   const folder = useAppStore((state) => state.settings.output.folder)
@@ -211,7 +213,7 @@ export function StatusBar(): React.JSX.Element {
         <>
           <Tooltip title={t('statusbar.rate.throughputDetail')}>
             <span className="bico-statusbar-item bico-mono">
-              <Glyph bare icon={<ThunderboltOutlined />} tone="amber" size="sm" />
+              <Glyph bare icon={<ThunderboltOutlined />} tone="slate" size="sm" />
               {t('statusbar.rate.throughput', {
                 rate: n(progress.throughputMbps, {
                   minimumFractionDigits: 1,

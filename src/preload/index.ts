@@ -10,6 +10,7 @@ import type {
   GpuTaskResult,
   Preset,
   PreviewRequest,
+  ThemeMode,
   WatchConfig
 } from '@shared/types'
 
@@ -36,7 +37,8 @@ const api: BicoApi = {
     openPath: (target: string) => ipcRenderer.invoke(INVOKE.systemOpenPath, target),
     revealPath: (target: string) => ipcRenderer.invoke(INVOKE.systemRevealPath, target),
     copyText: (text: string) => ipcRenderer.invoke(INVOKE.systemCopyText, text),
-    relaunch: () => ipcRenderer.invoke(INVOKE.systemRelaunch)
+    relaunch: () => ipcRenderer.invoke(INVOKE.systemRelaunch),
+    setThemeSource: (source: ThemeMode) => ipcRenderer.send(SEND.themeSource, source)
   },
 
   dialog: {
@@ -136,6 +138,7 @@ const api: BicoApi = {
     updateState: (cb) => subscribe(EVENT.updateState, cb),
     watchStatus: (cb) => subscribe(EVENT.watchStatus, cb),
     windowState: (cb) => subscribe(EVENT.windowState, cb),
+    fullScreen: (cb) => subscribe(EVENT.fullScreen, cb),
     menuCommand: (cb) => subscribe(EVENT.menuCommand, cb),
     openFiles: (cb) => subscribe(EVENT.openFiles, cb),
     gpuTask: (cb) => subscribe(EVENT.gpuTask, cb)

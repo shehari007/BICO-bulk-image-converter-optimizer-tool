@@ -106,7 +106,15 @@ export function createMainWindow(): BrowserWindow {
     minHeight: 560,
     show: false,
     title: windowTitle(),
-    backgroundColor: '#0b0e14',
+    backgroundColor: '#17171a',
+    // On macOS the toolbar is the title bar. The traffic lights sit inset in it
+    // and the bar itself is the drag handle, the way native Mac apps are built,
+    // instead of a grey system strip stacked on top of a second toolbar. The
+    // position centres them on the 46 pixel bar. Windows and Linux keep their
+    // native frame, which takes its light or dark appearance from nativeTheme.
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 16 } }
+      : {}),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -162,6 +170,12 @@ export function createMainWindow(): BrowserWindow {
   window.on('unmaximize', broadcastState)
   window.on('enter-full-screen', broadcastState)
   window.on('leave-full-screen', broadcastState)
+
+  const broadcastFullScreen = (): void => {
+    if (!window.isDestroyed()) window.webContents.send(EVENT.fullScreen, window.isFullScreen())
+  }
+  window.on('enter-full-screen', broadcastFullScreen)
+  window.on('leave-full-screen', broadcastFullScreen)
 
   // Anything that tries to open a new window is a link, so it goes to the real
   // browser instead of spawning an unsandboxed Electron window.

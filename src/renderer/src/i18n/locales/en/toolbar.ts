@@ -74,6 +74,7 @@ export const toolbar = {
   'stats.targetFormat.originalHint': 'No container change is applied.',
   'stats.throughput.value': '{rate} MB/s',
   'stats.throughput.label': '{duration} remaining',
+  'stats.throughput.estimating': 'Estimating time left',
   'stats.estimate.label': 'Estimated output',
   'stats.estimate.pending': 'Estimating',
   'stats.estimate.smaller': '{percent}% smaller',
@@ -155,6 +156,8 @@ export const toolbar = {
   'palette.command.clearQueue.keywords': 'empty reset remove all start over',
   'palette.command.start': 'Start converting',
   'palette.command.start.keywords': 'run go begin process batch',
+  'palette.command.retryFailed': 'Retry failed images',
+  'palette.command.retryFailed.keywords': 'again redo rerun errors failures',
   'palette.command.pause': 'Pause or resume the run',
   'palette.command.pause.keywords': 'hold continue suspend',
   'palette.command.cancel': 'Cancel the run',
@@ -192,6 +195,7 @@ export const toolbar = {
   /* ================================================================ */
 
   'summary.title': 'Run summary',
+  'summary.retry': 'Retry {count} failed',
   'summary.result.cancelled': 'Run cancelled',
   'summary.result.partial': 'Finished with some failures',
   'summary.result.success': 'All images converted',
@@ -208,8 +212,7 @@ export const toolbar = {
   'summary.tile.sizeBefore': 'Size before',
   'summary.tile.sizeAfter': 'Size after',
   'summary.tile.saved': 'Saved',
-  'summary.tile.savedPercent': 'Saved percent',
-  'summary.tile.savedPercentValue': '{percent} percent',
+  'summary.tile.savedShare': '{percent}% smaller',
 
   'summary.lanes.title': 'Where the work happened',
   'summary.lanes.empty': 'No images completed, so there is nothing to split.',

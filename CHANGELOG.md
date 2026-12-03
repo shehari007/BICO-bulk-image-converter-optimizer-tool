@@ -3,6 +3,109 @@
 All notable changes to BICO are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.1.0
+
+A redesigned workspace, faster conversion, and a current platform underneath both.
+
+### Performance
+
+- **Every worker now encodes at once.** sharp queues its work on libuv's thread pool, which is
+  shared by the whole process and holds four threads unless told otherwise. However many image
+  workers the pool started, no more than four images were ever being decoded or encoded at the same
+  time, and the rest waited for a slot. The pool is now sized to the machine before anything uses
+  it. Measured on a ten core Apple M4 with the default Balanced Web preset, forty 12 megapixel JPEGs
+  went from 6.4 to 4.3 seconds and two thousand small JPEGs from 25.7 to 16.8 seconds, both about
+  1.5 times faster. The cap was fixed at four, so the gain grows with the core count. An explicit
+  `UV_THREADPOOL_SIZE` in the environment is still respected.
+- **Row updates are batched.** Thumbnails, probes and job results used to reach the queue one at a
+  time, and each one copied the whole list and rerendered everything subscribed to it, which is
+  quadratic in the queue length. They are now collected and applied together a few dozen times a
+  second in a single pass. Importing two thousand files cost the interface 1.7 seconds of CPU
+  instead of 8.4.
+- **The size estimate stops restarting mid run.** It was keyed on the queue array, so every row
+  update during a run threw away the estimate and asked for a new one. It now follows the set of
+  files and the settings, which are the only things it depends on.
+- **Half the code to load.** The renderer is now minified and every panel, dialog and the command
+  palette is loaded the first time it is opened. The JavaScript parsed before the first paint fell
+  from 3.7 MB to 1.7 MB.
+
+### Interface
+
+- **A redesigned workspace.** The window is now laid out like a desktop tool rather than a web
+  dashboard.
+  - The settings moved into an inspector on the inline end, beside the queue, the way an image
+    editor places its properties. It still collapses into a drawer on a narrow window, and it
+    mirrors for Arabic.
+  - The panes meet edge to edge, divided by single hairlines, instead of floating as rounded
+    cards with gaps between them. The four headline numbers are one readout across the top of the
+    queue.
+  - On macOS the toolbar is the title bar: the traffic lights sit inset in it, it drags the window,
+    and it gives their room back in full screen. On every platform the window frame, native menus
+    and file dialogs now follow the app's light or dark setting, so a dark interface no longer
+    sits under a light Windows title bar.
+  - Desktop density: 13 pixel type and 30 pixel controls instead of the 14 and 32 of a web page,
+    a 36 pixel thumbnail per row, and a 26 pixel status bar.
+  - Colour is reserved for meaning. The accent marks what you act on, and green, red and amber
+    mean done, failed or destructive, and needs attention. Icons are neutral and no longer sit on
+    tinted tiles, settings labels carry no icons, format capabilities are plain labels rather than
+    green capsules, and status is a coloured dot and a word rather than a filled pill.
+  - Row actions appear for the row under the pointer, the selected row and the focused row,
+    instead of a column of bins down every row.
+  - Graphite, the neutral grey theme, is the new default for dark mode, since a navy cast tints
+    every thumbnail you are judging. A theme you already chose is kept.
+  - The command palette prints shortcuts the way the platform does: modifier glyphs on macOS,
+    `Ctrl + O` elsewhere.
+  - Tighter corners, no drop shadows under buttons, sentence case labels instead of tracked
+    capitals, and no animated glow on the logo.
+- **Sortable queue.** Sort by name (in natural order, so img2 comes before img10), dimensions,
+  source size, output size or status.
+- **Filter counts.** The status filter shows how many images each option holds.
+- **Rows in flight are marked.** A row now shows Running while it is being converted. Before, every
+  row read Queued until the moment it finished, so a slow image looked stuck.
+- **Show the result.** Every finished row has a button that reveals its output in the file manager.
+- **Retry only what failed.** The run summary and the command palette can rerun just the failed
+  images, with the settings currently on screen, instead of converting the whole batch again.
+- **Double click a row** to open it in the live preview.
+- **A tighter run summary.** The outcome is one line with a small status mark rather than a large
+  badge, the saved share sits beside the bytes saved instead of alone on a third row, and labels
+  wrap instead of being cut to "Average per i...".
+- Unreadable files say so. A file whose header cannot be read now shows Unknown, with an
+  explanation, rather than Reading forever.
+- The throughput card says it is estimating until the first image finishes, instead of
+  "0ms remaining".
+- The dimensions column fits a four by four digit size. Every phone photograph was being cut to
+  "4,032 x 3,0...".
+- Five way segmented controls such as Fit size each segment to its label, so Contain and Outside
+  are no longer cut to "Cont..." and "Out...".
+- Slider end labels such as Fast and Small stay inside the track instead of hanging off the edge
+  of the sidebar.
+- The status bar and the welcome screen report the number of image workers. They were showing the
+  libvips thread count under that name, which read 4 on a machine running nine workers.
+  Diagnostics now lists both.
+
+### Fixed
+
+- **Opening files with BICO from a cold start.** Files passed on the command line, or handed over
+  by the operating system before the window existed, were forwarded on a page load event that had
+  already fired by the time the listener was attached, so "Open with BICO" opened an empty queue.
+  They are now delivered once the interface reports that it is listening.
+- Copying to the clipboard waits for the copy to finish, so a failed copy is reported as one.
+
+### Platform
+
+- Electron 45 with Chromium 156 and Node 24, up from Electron 43.
+- sharp 0.35.6 with libvips 8.18.8, which carries the fixes for the libheif and librsvg advisories
+  that affected 0.35.3. `npm audit` reports no vulnerabilities in the shipped dependencies.
+- archiver 8. It is published as an ES module only, which Node 24 loads through `require`, so the
+  7.x pin is gone.
+- Vite 8 with Rolldown, electron-vite 6, TypeScript 6, ESLint 10, React 19.3, Ant Design 6.7 and
+  the latest of every other dependency.
+
+### Requirements
+
+- macOS 13 Ventura or newer. Electron 44 dropped macOS 12.
+- Building from source needs Node 20.19, or 22.13 and newer.
+
 ## 3.0.0
 
 A complete rewrite. The interface, the processing engine, the security model and the build system

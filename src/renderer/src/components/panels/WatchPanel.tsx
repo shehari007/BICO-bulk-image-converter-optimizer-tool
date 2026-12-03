@@ -206,7 +206,7 @@ export function WatchPanel(props: WatchPanelProps): React.JSX.Element {
               title={config.folder}
             />
             <Button
-              icon={<Glyph bare size="sm" tone="amber" icon={<FolderOpenOutlined />} />}
+              icon={<Glyph bare size="sm" tone="slate" icon={<FolderOpenOutlined />} />}
               onClick={() => void pickFolder('folder')}
             >
               {t('watch.action.choose')}
@@ -251,7 +251,7 @@ export function WatchPanel(props: WatchPanelProps): React.JSX.Element {
               title={config.moveProcessedTo}
             />
             <Button
-              icon={<Glyph bare size="sm" tone="amber" icon={<FolderOpenOutlined />} />}
+              icon={<Glyph bare size="sm" tone="slate" icon={<FolderOpenOutlined />} />}
               onClick={() => void pickFolder('moveProcessedTo')}
             >
               {t('watch.action.choose')}
@@ -319,7 +319,7 @@ export function WatchPanel(props: WatchPanelProps): React.JSX.Element {
           className="bico-section-title"
           style={{ display: 'flex', alignItems: 'center', gap: 8 }}
         >
-          <Glyph bare size="sm" tone="green" icon={<ThunderboltOutlined />} />
+          <Glyph bare size="sm" tone="slate" icon={<ThunderboltOutlined />} />
           {t('watch.status.title')}
         </div>
         <dl className="bico-kv">
@@ -348,7 +348,7 @@ export function WatchPanel(props: WatchPanelProps): React.JSX.Element {
           <dd className="bico-mono">{n(status?.seen ?? 0)}</dd>
 
           <dt style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Glyph bare size="sm" tone="green" icon={<SwapOutlined />} />
+            <Glyph bare size="sm" tone="slate" icon={<SwapOutlined />} />
             {t('watch.status.processed')}
           </dt>
           <dd className="bico-mono">{n(status?.processed ?? 0)}</dd>

@@ -1,5 +1,4 @@
 import { Alert, Flex, InputNumber, Segmented, Slider, Tag } from 'antd'
-import { ClusterOutlined, DatabaseOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type {
   GpuAdapterInfo,
   GpuAdapterKind,
@@ -8,10 +7,7 @@ import type {
 } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useLocale, useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
-
-const TONE = SECTION_TONES.performance
 
 const BACKEND_HINT: Record<ProcessingBackend, TranslationKey> = {
   auto: 'settings.performance.backend.autoHint',
@@ -35,7 +31,7 @@ const KIND_COLOR: Record<GpuAdapterKind, string> = {
 
 const ADAPTER_ROW: React.CSSProperties = {
   border: '1px solid var(--bico-border)',
-  borderRadius: 10,
+  borderRadius: 6,
   padding: '8px 10px',
   background: 'var(--bico-surface-raised)',
   minWidth: 0
@@ -62,8 +58,6 @@ export function PerformanceSection(): React.JSX.Element {
     <div style={{ minWidth: 0 }}>
       <Field
         label={t('settings.performance.backend.label')}
-        icon={<ThunderboltOutlined />}
-        tone={TONE}
         hint={t(BACKEND_HINT[performance.backend])}
       >
         <Segmented<ProcessingBackend>
@@ -111,11 +105,7 @@ export function PerformanceSection(): React.JSX.Element {
       ) : null}
 
       {gpu !== null && gpu.adapters.length > 0 ? (
-        <Field
-          label={t('settings.performance.adapters.label')}
-          icon={<ClusterOutlined />}
-          tone={TONE}
-        >
+        <Field label={t('settings.performance.adapters.label')}>
           <Flex vertical gap={6} style={{ minWidth: 0 }}>
             {gpu.adapters.map((adapter) => (
               <AdapterRow key={adapter.id} adapter={adapter} />
@@ -186,8 +176,6 @@ export function PerformanceSection(): React.JSX.Element {
 
       <Field
         label={t('settings.performance.cache.label')}
-        icon={<DatabaseOutlined />}
-        tone={TONE}
         value={t('settings.value.megabytes', { value: performance.cacheMemoryMb })}
         hint={t('settings.performance.cache.hint')}
       >

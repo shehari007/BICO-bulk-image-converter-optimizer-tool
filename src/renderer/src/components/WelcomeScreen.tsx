@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react'
 import { Button, Checkbox, Modal, Tag, Typography } from 'antd'
 import {
   ArrowRightOutlined,
-  BgColorsOutlined,
   CheckCircleFilled,
   DatabaseOutlined,
-  EyeOutlined,
-  GlobalOutlined,
+  FolderOpenOutlined,
+  LayoutOutlined,
+  OrderedListOutlined,
   PictureOutlined,
+  RedoOutlined,
+  SortAscendingOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons'
 import { RELEASE_HIGHLIGHTS, RELEASE_VERSION } from '@shared/highlights'
@@ -22,12 +24,12 @@ const { Paragraph, Text, Title } = Typography
 
 /** One icon per highlight, keyed by the id in the shared list. */
 const HIGHLIGHT_ICONS: Record<string, React.JSX.Element> = {
-  threads: <ThunderboltOutlined />,
-  gpu: <DatabaseOutlined />,
-  formats: <PictureOutlined />,
-  preview: <EyeOutlined />,
-  languages: <GlobalOutlined />,
-  themes: <BgColorsOutlined />
+  speed: <ThunderboltOutlined />,
+  queue: <OrderedListOutlined />,
+  sort: <SortAscendingOutlined />,
+  retry: <RedoOutlined />,
+  reveal: <FolderOpenOutlined />,
+  workspace: <LayoutOutlined />
 }
 
 interface WelcomeScreenProps {
@@ -80,7 +82,7 @@ export function WelcomeScreen(props: WelcomeScreenProps): React.JSX.Element {
     })
     facts.push({
       key: 'welcome.fact.workers',
-      value: t('welcome.fact.workersValue', { count: n(system.imaging.concurrency) }),
+      value: t('welcome.fact.workersValue', { count: n(system.imaging.workers) }),
       tone: 'teal',
       icon: <DatabaseOutlined />
     })

@@ -193,7 +193,7 @@ function ThemeCard(props: ThemeCardProps): React.JSX.Element {
         minWidth: 0,
         cursor: 'pointer',
         padding: 8,
-        borderRadius: 12,
+        borderRadius: 8,
         background: 'var(--bico-surface-raised)',
         border: `1px solid ${selected ? 'var(--bico-accent)' : 'var(--bico-border)'}`,
         boxShadow: selected ? '0 0 0 1px var(--bico-accent)' : undefined,

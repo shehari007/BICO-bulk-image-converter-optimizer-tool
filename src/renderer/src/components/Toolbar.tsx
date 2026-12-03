@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react'
-import { App as AntApp, Button, Dropdown, Progress, Tag, Tooltip } from 'antd'
+import { App as AntApp, Button, Dropdown, Progress, Tooltip } from 'antd'
 import type { MenuProps } from 'antd'
 import {
   AppstoreOutlined,
   BarChartOutlined,
+  ControlOutlined,
   DesktopOutlined,
   DownOutlined,
   EyeOutlined,
@@ -12,8 +13,6 @@ import {
   FolderOpenOutlined,
   HistoryOutlined,
   InfoCircleOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
   MoonOutlined,
   PauseCircleOutlined,
   PlayCircleOutlined,
@@ -61,7 +60,7 @@ interface PanelAction {
  */
 const QUICK_ACTIONS: PanelAction[] = [
   { id: 'preview', labelKey: 'toolbar.panel.preview', icon: <EyeOutlined />, tone: 'cyan' },
-  { id: 'stats', labelKey: 'toolbar.panel.stats', icon: <BarChartOutlined />, tone: 'green' }
+  { id: 'stats', labelKey: 'toolbar.panel.stats', icon: <BarChartOutlined />, tone: 'slate' }
 ]
 
 /** Everything reachable from the settings menu, in the order it is shown. */
@@ -73,7 +72,7 @@ const MENU_ACTIONS: PanelAction[] = [
     id: 'diagnostics',
     labelKey: 'toolbar.panel.preferences',
     icon: <SettingOutlined />,
-    tone: 'accent'
+    tone: 'slate'
   },
   { id: 'about', labelKey: 'toolbar.panel.about', icon: <InfoCircleOutlined />, tone: 'slate' }
 ]
@@ -85,44 +84,12 @@ const THEME_META: Record<
   { labelKey: TranslationKey; icon: React.JSX.Element; tone: GlyphTone }
 > = {
   dark: { labelKey: 'toolbar.theme.dark', icon: <MoonOutlined />, tone: 'violet' },
-  light: { labelKey: 'toolbar.theme.light', icon: <SunOutlined />, tone: 'amber' },
+  light: { labelKey: 'toolbar.theme.light', icon: <SunOutlined />, tone: 'slate' },
   system: { labelKey: 'toolbar.theme.system', icon: <DesktopOutlined />, tone: 'slate' }
 }
 
-const BAR_STYLE: React.CSSProperties = {
-  position: 'relative',
-  flex: '0 0 auto',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  height: 58,
-  paddingInline: 10,
-  // A single flat fill made the bar disappear into the queue below it. The wash
-  // is a tint of the live accent, so it follows the theme rather than pinning
-  // one colour into the chrome.
-  background:
-    'linear-gradient(180deg, color-mix(in srgb, var(--bico-accent) 7%, var(--bico-surface)) 0%, var(--bico-surface) 100%)',
-  borderBottom: '1px solid var(--bico-border)'
-}
-
-const GROUP_STYLE: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-  minWidth: 0
-}
-
-/** A hairline between the brand and the actions, so the two groups read apart. */
-const SEPARATOR_STYLE: React.CSSProperties = {
-  flex: '0 0 auto',
-  width: 1,
-  height: 26,
-  marginInline: 6,
-  background: 'var(--bico-border)'
-}
-
-/** Icon size for the primary buttons, which sit on a filled or danger surface. */
-const SOLID_ICON: React.CSSProperties = { fontSize: 18 }
+/** Icon size inside the toolbar buttons. */
+const TOOL_ICON: React.CSSProperties = { fontSize: 15 }
 
 /**
  * The command surface for the whole window.
@@ -185,7 +152,7 @@ export function Toolbar(): React.JSX.Element {
     modal.confirm({
       title: t('toolbar.confirm.title'),
       content,
-      icon: <Glyph icon={<PlayCircleOutlined />} tone="green" size="md" />,
+      icon: <Glyph icon={<PlayCircleOutlined />} tone="slate" size="md" />,
       okText: t('toolbar.confirm.ok'),
       cancelText: t('toolbar.confirm.cancel'),
       onOk: () => startConversion()
@@ -235,66 +202,67 @@ export function Toolbar(): React.JSX.Element {
     if (action) setPanel(action.id)
   }
 
+  const startControls = running ? (
+    <>
+      <Button
+        icon={
+          paused ? (
+            <PlayCircleOutlined style={TOOL_ICON} />
+          ) : (
+            <PauseCircleOutlined style={TOOL_ICON} />
+          )
+        }
+        aria-label={t(paused ? 'toolbar.resume' : 'toolbar.pause')}
+        title={t(paused ? 'toolbar.resume.tooltip' : 'toolbar.pause.tooltip')}
+        disabled={runState === 'finishing'}
+        onClick={() => void togglePause()}
+      >
+        {isTiny ? null : t(paused ? 'toolbar.resume' : 'toolbar.pause')}
+      </Button>
+      <Button
+        danger
+        icon={<StopOutlined style={TOOL_ICON} />}
+        aria-label={t('toolbar.cancel')}
+        title={t('toolbar.cancel.tooltip')}
+        onClick={() => void cancelConversion()}
+      >
+        {isTiny ? null : t('toolbar.cancel')}
+      </Button>
+    </>
+  ) : (
+    <Button
+      type="primary"
+      icon={<PlayCircleOutlined style={TOOL_ICON} />}
+      aria-label={t('toolbar.start')}
+      title={t('toolbar.start.tooltip')}
+      onClick={requestStart}
+    >
+      {isTiny ? null : t('toolbar.start')}
+    </Button>
+  )
+
+  /*
+   * One bar, three groups, read in the order work happens: bring images in on
+   * the start side, look at them in the middle of the window, then commit on
+   * the end side where the primary action has a fixed home that no label
+   * length can push around. On macOS this bar is also the title bar.
+   */
   return (
-    <header style={BAR_STYLE}>
-      <div style={GROUP_STYLE}>
-        <Tooltip title={sidebarLabel}>
-          <Button
-            type="text"
-            aria-label={sidebarLabel}
-            icon={
-              <Glyph
-                bare
-                icon={sidebarOpen ? <MenuFoldOutlined /> : <MenuUnfoldOutlined />}
-                tone="slate"
-                size="md"
-              />
-            }
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-          />
-        </Tooltip>
-
-        <img
-          src={logoUrl}
-          alt={t('toolbar.logoAlt')}
-          width={26}
-          height={26}
-          style={{
-            width: 26,
-            height: 26,
-            flex: '0 0 auto',
-            borderRadius: 8,
-            display: 'block',
-            marginInlineStart: 2
-          }}
-        />
-
-        {!isTiny && (
-          <span style={{ fontSize: 17, fontWeight: 700, letterSpacing: '0.14em' }}>
-            {t('app.name')}
-          </span>
-        )}
-
+    <header className="bico-titlebar">
+      <div className="bico-brand">
+        <img src={logoUrl} alt={t('toolbar.logoAlt')} width={20} height={20} />
+        {!isTiny && <span className="bico-brand-name">{t('app.name')}</span>}
         {!isCompact && version && (
-          <Tag variant="filled" style={{ marginInlineEnd: 0 }}>
-            {t('toolbar.version', { version })}
-          </Tag>
+          <span className="bico-brand-version">{t('toolbar.version', { version })}</span>
         )}
       </div>
 
-      <span style={SEPARATOR_STYLE} aria-hidden="true" />
+      <span className="bico-titlebar-divider" aria-hidden="true" />
 
-      {/*
-        The three primary actions sit at the start of the bar rather than
-        floating in the middle. Centring them put the most important controls in
-        the least predictable place: their position shifted with the width of
-        whatever happened to be beside them, and there is no convention anywhere
-        that puts a toolbar's main verbs in the centre.
-      */}
-      <nav style={{ ...GROUP_STYLE, gap: 8 }} aria-label={t('toolbar.actions.aria')}>
+      <nav className="bico-titlebar-group" aria-label={t('toolbar.actions.aria')}>
         <Button
-          size="large"
-          icon={<FileAddOutlined style={SOLID_ICON} />}
+          type="text"
+          icon={<FileAddOutlined style={TOOL_ICON} />}
           aria-label={t('toolbar.addImages')}
           title={t('toolbar.addImages.tooltip')}
           onClick={() => void pickAndAddFiles()}
@@ -303,73 +271,28 @@ export function Toolbar(): React.JSX.Element {
         </Button>
 
         <Button
-          size="large"
-          icon={<FolderAddOutlined style={SOLID_ICON} />}
+          type="text"
+          icon={<FolderAddOutlined style={TOOL_ICON} />}
           aria-label={t('toolbar.addFolder')}
           title={t('toolbar.addFolder.tooltip')}
           onClick={() => void pickAndAddFolder()}
         >
           {isCompact ? null : t('toolbar.addFolder')}
         </Button>
-
-        {running ? (
-          <>
-            <Button
-              size="large"
-              icon={
-                paused ? (
-                  <PlayCircleOutlined style={SOLID_ICON} />
-                ) : (
-                  <PauseCircleOutlined style={SOLID_ICON} />
-                )
-              }
-              aria-label={t(paused ? 'toolbar.resume' : 'toolbar.pause')}
-              title={t(paused ? 'toolbar.resume.tooltip' : 'toolbar.pause.tooltip')}
-              disabled={runState === 'finishing'}
-              onClick={() => void togglePause()}
-            >
-              {isTiny ? null : t(paused ? 'toolbar.resume' : 'toolbar.pause')}
-            </Button>
-
-            <Button
-              size="large"
-              danger
-              icon={<StopOutlined style={SOLID_ICON} />}
-              aria-label={t('toolbar.cancel')}
-              title={t('toolbar.cancel.tooltip')}
-              onClick={() => void cancelConversion()}
-            >
-              {isTiny ? null : t('toolbar.cancel')}
-            </Button>
-          </>
-        ) : (
-          <Button
-            size="large"
-            type="primary"
-            icon={<PlayCircleOutlined style={SOLID_ICON} />}
-            aria-label={t('toolbar.start')}
-            title={t('toolbar.start.tooltip')}
-            onClick={requestStart}
-          >
-            {isTiny ? null : t('toolbar.start')}
-          </Button>
-        )}
       </nav>
 
-      {/* Pushes the secondary group to the far end without centring anything. */}
-      <span style={{ flex: '1 1 auto', minWidth: 8 }} />
+      <span className="bico-titlebar-spacer" />
 
-      <div style={GROUP_STYLE}>
+      <div className="bico-titlebar-group">
         {!isTiny &&
           QUICK_ACTIONS.map((action) => {
             const label = t(action.labelKey)
             return (
-              <Tooltip key={action.id} title={label}>
+              <Tooltip key={action.id} title={isCompact ? label : undefined}>
                 <Button
-                  size="large"
                   type="text"
                   aria-label={label}
-                  icon={<Glyph bare icon={action.icon} tone={action.tone} size="md" />}
+                  icon={<Glyph bare icon={action.icon} tone={action.tone} size="sm" />}
                   onClick={() => setPanel(action.id)}
                 >
                   {isCompact ? null : label}
@@ -386,20 +309,35 @@ export function Toolbar(): React.JSX.Element {
           menu={{ items: menuItems, onClick: onMenuClick }}
         >
           <Button
-            size="large"
+            type="text"
             aria-label={t('toolbar.settings')}
             title={t('toolbar.settings.tooltip')}
-            icon={<SettingOutlined style={SOLID_ICON} />}
+            icon={<SettingOutlined style={TOOL_ICON} />}
           >
             {isCompact ? null : t('toolbar.settings')}
-            {isCompact ? null : <DownOutlined style={{ fontSize: 11, opacity: 0.7 }} />}
+            {isCompact ? null : <DownOutlined style={{ fontSize: 10, opacity: 0.6 }} />}
           </Button>
         </Dropdown>
+
+        <Tooltip title={sidebarLabel}>
+          <Button
+            type="text"
+            className={sidebarOpen ? 'is-active' : undefined}
+            aria-label={sidebarLabel}
+            aria-pressed={sidebarOpen}
+            icon={<ControlOutlined style={TOOL_ICON} />}
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+          />
+        </Tooltip>
+
+        <span className="bico-titlebar-divider" aria-hidden="true" />
+
+        {startControls}
       </div>
 
       {running && (
         <div
-          style={{ position: 'absolute', insetInline: 0, insetBlockEnd: 0, lineHeight: 0 }}
+          className="bico-titlebar-progress"
           role="progressbar"
           aria-label={t('toolbar.progress.aria', { percent: n(Math.round(percent)) })}
           aria-valuenow={Math.round(percent)}
@@ -409,7 +347,7 @@ export function Toolbar(): React.JSX.Element {
           <Progress
             percent={clamp(percent, 0, 100)}
             showInfo={false}
-            size={{ height: 3 }}
+            size={{ height: 2 }}
             strokeLinecap="butt"
             railColor="transparent"
             status={paused ? 'normal' : 'active'}

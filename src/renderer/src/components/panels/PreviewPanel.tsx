@@ -106,7 +106,7 @@ export function PreviewPanel(props: PreviewPanelProps): React.JSX.Element {
         },
         {
           labelKey: 'preview.field.estimatedOutput',
-          tone: 'green',
+          tone: 'slate',
           icon: <FileZipOutlined />,
           value: bytes(result.estimatedBytes),
           mono: true
@@ -155,7 +155,7 @@ export function PreviewPanel(props: PreviewPanelProps): React.JSX.Element {
       size={drawerSize}
       title={
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <Glyph size="sm" tone="accent" icon={<PictureOutlined />} />
+          <Glyph size="sm" tone="slate" icon={<PictureOutlined />} />
           <span className="bico-truncate">{t('preview.title')}</span>
         </span>
       }

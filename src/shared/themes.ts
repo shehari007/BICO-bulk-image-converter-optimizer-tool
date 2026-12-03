@@ -50,7 +50,7 @@ export const THEMES: ThemeDefinition[] = [
   {
     id: 'midnight',
     name: 'Midnight',
-    description: 'Deep navy with a cool cast. The default.',
+    description: 'Deep navy with a cool cast.',
     base: 'dark',
     accent: '#4c8dff',
     palette: {
@@ -72,7 +72,7 @@ export const THEMES: ThemeDefinition[] = [
   {
     id: 'graphite',
     name: 'Graphite',
-    description: 'Neutral grey with no colour cast, for judging colour work.',
+    description: 'Neutral grey with no colour cast, for judging colour work. The default.',
     base: 'dark',
     accent: '#7c8bff',
     palette: {
@@ -225,7 +225,10 @@ export const THEMES: ThemeDefinition[] = [
   }
 ]
 
-export const DEFAULT_THEME_ID = 'midnight'
+// Graphite rather than Midnight since 3.1. A neutral grey puts no cast on the
+// thumbnails being judged, and it is what reads as a working tool rather than
+// a navy dashboard. Anyone who already chose a theme keeps it.
+export const DEFAULT_THEME_ID = 'graphite'
 
 export function findTheme(id: string): ThemeDefinition {
   return THEMES.find((theme) => theme.id === id) ?? THEMES[0]!

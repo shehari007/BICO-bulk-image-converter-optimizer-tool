@@ -1,10 +1,5 @@
 import { InputNumber, Segmented, Select, Slider, Tag } from 'antd'
-import {
-  ExperimentOutlined,
-  FileImageOutlined,
-  StarOutlined,
-  ThunderboltOutlined
-} from '@ant-design/icons'
+import { ExperimentOutlined } from '@ant-design/icons'
 import { FORMATS, OUTPUT_FORMAT_IDS, formatCapabilities } from '@shared/formats'
 import { clamp } from '@shared/utils'
 import type {
@@ -16,7 +11,6 @@ import type {
 } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { formatCopyKey, useT, type TranslationKey, type Translate } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
 
 /**
@@ -35,8 +29,6 @@ type FormatOptionType = {
   description: string
   disabled?: boolean
 }
-
-const TONE = SECTION_TONES.format
 
 /**
  * The tradeoffs worth seeing before committing to a codec. Each entry carries
@@ -82,15 +74,20 @@ const TAG_BASE: React.CSSProperties = {
   borderColor: 'transparent'
 }
 
+// What a format can do is a fact, not a success, so a supported capability is
+// set in the ordinary text colour on a faint fill, and a limitation, which is
+// already worded as one ("Eight bit only"), in the muted colour with only an
+// outline. A row of green capsules read as a row of alerts.
 const TAG_ON: React.CSSProperties = {
   ...TAG_BASE,
-  background: 'color-mix(in srgb, var(--bico-success) 16%, transparent)',
-  color: 'var(--bico-success)'
+  background: 'color-mix(in srgb, var(--bico-text) 7%, transparent)',
+  color: 'var(--bico-text-secondary)'
 }
 
 const TAG_OFF: React.CSSProperties = {
   ...TAG_BASE,
-  background: 'color-mix(in srgb, var(--bico-text-muted) 16%, transparent)',
+  background: 'transparent',
+  borderColor: 'var(--bico-border)',
   color: 'var(--bico-text-muted)'
 }
 
@@ -225,7 +222,7 @@ export function FormatSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field label={t('settings.format.label')} icon={<FileImageOutlined />} tone={TONE}>
+      <Field label={t('settings.format.label')}>
         <Select<OutputFormat, FormatOptionType>
           value={settings.format}
           onChange={handleFormat}
@@ -276,8 +273,6 @@ export function FormatSection(): React.JSX.Element {
       {caps !== null && caps.quality ? (
         <Field
           label={t('settings.format.quality.label')}
-          icon={<StarOutlined />}
-          tone={TONE}
           value={settings.quality}
           hint={t('settings.format.quality.hint')}
         >
@@ -303,8 +298,6 @@ export function FormatSection(): React.JSX.Element {
       {effortRange !== null ? (
         <Field
           label={t('settings.format.effort.label')}
-          icon={<ThunderboltOutlined />}
-          tone={TONE}
           value={effortValue}
           hint={t('settings.format.effort.hint')}
         >

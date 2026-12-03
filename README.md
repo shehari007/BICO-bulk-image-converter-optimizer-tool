@@ -11,8 +11,8 @@ Nine output formats, a multi threaded native pipeline, optional GPU acceleration
 before and after preview so you know what you are getting before you commit.
 
 [![License](https://img.shields.io/badge/license-MIT-4c8dff?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.0.0-3ddc97?style=flat-square)](CHANGELOG.md)
-[![Electron](https://img.shields.io/badge/electron-43-47848f?style=flat-square)](https://electronjs.org)
+[![Version](https://img.shields.io/badge/version-3.1.0-3ddc97?style=flat-square)](CHANGELOG.md)
+[![Electron](https://img.shields.io/badge/electron-45-47848f?style=flat-square)](https://electronjs.org)
 [![Platform](https://img.shields.io/badge/platform-windows%20%7C%20macos%20%7C%20linux-8b949e?style=flat-square)](#installation)
 
 </div>
@@ -27,7 +27,20 @@ entirely on your machine. Nothing is uploaded anywhere.
 
 It is built for the case where you have five thousand photos, not five.
 
-## Highlights in 3.0.0
+## New in 3.1.0
+
+| | |
+|---|---|
+| **About 1.5 times faster** | Every image worker now encodes at the same time. Until now the whole process shared a four thread pool, so no more than four images were ever in flight, whatever the core count. |
+| **A queue that keeps up** | Thumbnails and results reach the list in batches, so a queue of thousands imports and updates without the interface working harder than the converter. |
+| **Sort, filter, retry** | Sort by name, dimensions, size, output or status, see how many images each filter holds, and rerun only the images that failed. |
+| **Follow every file** | Rows show which images are converting right now, and each finished row reveals its result in your file manager. Double click a row to preview it. |
+| **A redesigned workspace** | Settings in an inspector beside the queue, edge to edge panes, desktop density, and colour kept for what it means. On macOS the toolbar is the title bar, and on every platform the window frame follows the app's light or dark setting. |
+| **Current platform** | Electron 45 with Chromium 156, sharp 0.35.6 with libvips 8.18.8 and its security fixes, and half the JavaScript to load at startup. |
+
+The full list, with measurements, is in the [changelog](CHANGELOG.md).
+
+## Highlights
 
 | | |
 |---|---|
@@ -74,9 +87,12 @@ Download the installer for your platform from the
 
 | Platform | File | Notes |
 |---|---|---|
-| Windows | `BICO-3.0.0-x64-setup.exe` | Also available for arm64. Choose your install directory during setup. |
-| macOS | `BICO-3.0.0-arm64.dmg` | Universal builds are produced for Apple silicon and Intel separately. |
-| Linux | `BICO-3.0.0-x86_64.AppImage` | `.deb` and `.rpm` packages are published alongside it. |
+| Windows | `BICO-3.1.0-x64-setup.exe` | Also available for arm64. Choose your install directory during setup. |
+| macOS | `BICO-3.1.0-arm64.dmg` | Universal builds are produced for Apple silicon and Intel separately. |
+| Linux | `BICO-3.1.0-x86_64.AppImage` | `.deb` and `.rpm` packages are published alongside it. |
+
+**System requirements:** Windows 10 or newer, macOS 13 Ventura or newer, or a 64 bit Linux
+distribution with a current desktop.
 
 The app checks for updates on launch and can install them in place on Windows and Linux. You can
 turn the check off under Diagnostics, Preferences.
@@ -154,8 +170,9 @@ Pick a language under **Diagnostics, Preferences**.
 
 ## Themes
 
-Eight complete palettes, not accent swaps: Midnight, Graphite, Nord, Dracula, Forest, Daylight,
-Paper and High Contrast. Each is previewed as a live miniature of the interface before you pick it.
+Eight complete palettes, not accent swaps: Graphite (the default), Midnight, Nord, Dracula, Forest,
+Daylight, Paper and High Contrast. Each is previewed as a live miniature of the interface before you
+pick it.
 
 Two settings work together here, which is worth stating plainly because it confuses people:
 
@@ -282,10 +299,11 @@ share or check into a repository alongside a project.
 | `Ctrl/Cmd + B` | Toggle the sidebar |
 | `Escape` | Close the open panel, or cancel a run |
 | `Delete` | Remove the selected file from the queue |
+| Double click a row | Open it in the live preview |
 
 ## Building from source
 
-**Requirements:** Node 20.19 or newer, and the standard native build toolchain for your platform
+**Requirements:** Node 20.19, or 22.13 and newer, and the standard native build toolchain for your platform
 (Visual Studio Build Tools on Windows, Xcode command line tools on macOS, `build-essential` on
 Linux). `sharp` ships prebuilt binaries for common platforms, so most people never need to compile
 anything.

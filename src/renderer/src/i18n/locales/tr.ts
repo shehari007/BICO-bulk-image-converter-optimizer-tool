@@ -91,24 +91,24 @@ export const tr: TranslatedDictionary = {
   'welcome.fact.graphics': 'Grafik',
   'welcome.fact.graphicsNone': 'Kullanılabilir bağdaştırıcı yok, dönüştürmeler işlemcide çalışır',
 
-  'welcome.highlight.threads.title': 'Hiçbir şey donmaz',
-  'welcome.highlight.threads.body':
-    'Kodlama, işlemcinize göre boyutlandırılmış yerel çalışan iş parçacığı havuzunda yürütülür.',
-  'welcome.highlight.gpu.title': 'GPU hızlandırma',
-  'welcome.highlight.gpu.body':
-    'Yeniden boyutlandırma, filtreler ve renk işleri grafik bağdaştırıcınızda hesaplama gölgelendiricisi olarak çalışır; gerektiğinde işlemciye düşer.',
-  'welcome.highlight.formats.title': 'Dokuz çıktı biçimi',
-  'welcome.highlight.formats.body':
-    "JPEG ve PNG'den AVIF, JPEG XL ve JPEG 2000'e kadar her biçim kendi kodlayıcı denetimleriyle gelir.",
-  'welcome.highlight.preview.title': 'Çalıştırmadan önce görün',
-  'welcome.highlight.preview.body':
-    'Geçerli ayarlarınızla canlı bir önce ve sonra karşılaştırması, öngörülen çıktı boyutuyla birlikte.',
-  'welcome.highlight.languages.title': 'Üç dil',
-  'welcome.highlight.languages.body':
-    'Baştan sona İngilizce, Türkçe ve Arapça; Arapça için düzen aynalanır.',
-  'welcome.highlight.themes.title': 'Sekiz tema',
-  'welcome.highlight.themes.body':
-    'Vurgu rengi değişiklikleri değil, eksiksiz paletler; her biri seçmeden önce canlı önizlenir.',
+  'welcome.highlight.speed.title': 'Daha hızlı toplu işler',
+  'welcome.highlight.speed.body':
+    'Artık her çalışan iş parçacığı aynı anda kodlama yapıyor. Önceden çekirdek sayınız ne olursa olsun aynı anda en fazla dört görsel işleniyordu; büyük bir iş on çekirdekli bir makinede yaklaşık bir buçuk kat daha erken bitiyor, daha büyük makinelerde kazanç daha da fazla.',
+  'welcome.highlight.queue.title': 'Ayak uyduran bir kuyruk',
+  'welcome.highlight.queue.body':
+    'Küçük resimler ve sonuçlar listeye toplu halde ulaşır; on bin satır da on satır kadar akıcı içe aktarılır, güncellenir ve kaydırılır.',
+  'welcome.highlight.sort.title': 'Sırala ve filtrele',
+  'welcome.highlight.sort.body':
+    'Ada, boyutlara, dosya boyutuna, çıktıya veya duruma göre sıralayın, her filtrede kaç görsel olduğunu görün ve önizlemek için bir satıra çift tıklayın.',
+  'welcome.highlight.retry.title': 'Yalnızca başarısız olanları yeniden dene',
+  'welcome.highlight.retry.body':
+    'Çalıştırma özetinden veya komut paletinden yalnızca başarısız görselleri, ekrandaki geçerli ayarlarla yeniden çalıştırın.',
+  'welcome.highlight.reveal.title': 'Her dosyayı takip edin',
+  'welcome.highlight.reveal.body':
+    'Satırlar hangi görsellerin şu anda dönüştürüldüğünü gösterir; biten her satır sonucunu dosya yöneticinizde açar.',
+  'welcome.highlight.workspace.title': 'Yeniden tasarlanan çalışma alanı',
+  'welcome.highlight.workspace.body':
+    'Ayarlar kuyruğun yanındaki bir denetçide duruyor, paneller kenardan kenara birleşiyor, renk yalnızca anlam taşıdığı yerde kullanılıyor ve macOS’ta araç çubuğu başlık çubuğu oluyor. Altta Electron 45 ve en güncel sharp var.',
 
   /* ================================================================ */
   /* Toolbar                                                           */
@@ -179,6 +179,7 @@ export const tr: TranslatedDictionary = {
   'stats.targetFormat.originalHint': 'Hiçbir kapsayıcı değişikliği uygulanmaz.',
   'stats.throughput.value': '{rate} MB/sn',
   'stats.throughput.label': '{duration} kaldı',
+  'stats.throughput.estimating': 'Kalan süre hesaplanıyor',
   'stats.estimate.label': 'Tahmini çıktı',
   'stats.estimate.pending': 'Tahmin ediliyor',
   'stats.estimate.smaller': '%{percent} daha küçük',
@@ -259,6 +260,8 @@ export const tr: TranslatedDictionary = {
   'palette.command.clearQueue.keywords': 'boşalt sıfırla hepsini kaldır baştan',
   'palette.command.start': 'Dönüştürmeyi başlat',
   'palette.command.start.keywords': 'çalıştır başla işle toplu',
+  'palette.command.retryFailed': 'Başarısız görselleri yeniden dene',
+  'palette.command.retryFailed.keywords': 'tekrar yeniden hata başarısız',
   'palette.command.pause': 'Çalıştırmayı duraklat veya sürdür',
   'palette.command.pause.keywords': 'beklet devam et askıya al',
   'palette.command.cancel': 'Çalıştırmayı iptal et',
@@ -296,6 +299,7 @@ export const tr: TranslatedDictionary = {
   /* ================================================================ */
 
   'summary.title': 'Çalıştırma özeti',
+  'summary.retry': 'Başarısız {count} görseli yeniden dene',
   'summary.result.cancelled': 'Çalıştırma iptal edildi',
   'summary.result.partial': 'Bazı hatalarla tamamlandı',
   'summary.result.success': 'Tüm görseller dönüştürüldü',
@@ -313,8 +317,7 @@ export const tr: TranslatedDictionary = {
   'summary.tile.sizeBefore': 'Önceki boyut',
   'summary.tile.sizeAfter': 'Sonraki boyut',
   'summary.tile.saved': 'Tasarruf',
-  'summary.tile.savedPercent': 'Tasarruf yüzdesi',
-  'summary.tile.savedPercentValue': '%{percent}',
+  'summary.tile.savedShare': '%{percent} daha küçük',
 
   'summary.lanes.title': 'İşin yapıldığı yer',
   'summary.lanes.empty': 'Hiçbir görsel tamamlanmadı, bölüştürülecek bir şey yok.',
@@ -368,6 +371,9 @@ export const tr: TranslatedDictionary = {
   'queue.dimensions.value': '{width} x {height}',
   'queue.dimensions.reading': 'Okunuyor',
   'queue.dimensions.readingHint': 'BICO bu dosyanın başlığını hâlâ okuyor.',
+  'queue.dimensions.unknown': 'Bilinmiyor',
+  'queue.dimensions.unknownHint':
+    'BICO bu dosyanın başlığını okuyamadı. Dosya bozuk olabilir ya da hiç görsel olmayabilir.',
 
   'queue.output.pending': 'Bekliyor',
   'queue.output.none': 'Yok',
@@ -380,6 +386,8 @@ export const tr: TranslatedDictionary = {
   'queue.row.remove': 'Kuyruktan kaldır',
   'queue.row.removeNamed': '{name} dosyasını kaldır',
   'queue.row.thumbnailAlt': '{name} küçük resmi',
+  'queue.row.reveal': 'Dönüştürülen dosyayı göster',
+  'queue.row.revealNamed': '{name} için dönüştürülen dosyayı göster',
 
   'queue.empty.filtered': 'Bu filtreyle eşleşen görsel yok.',
   'queue.empty.filteredHint': 'Arama alanını temizleyin ya da başka bir durum seçin.',
@@ -1545,10 +1553,10 @@ export const tr: TranslatedDictionary = {
   'appearance.language.rtl': 'Arapça ayrıca tüm düzeni sağdan sola çevirir.',
 
   'appearance.theme.midnight.name': 'Gece Yarısı',
-  'appearance.theme.midnight.description': 'Serin tonlu koyu lacivert. Varsayılan.',
+  'appearance.theme.midnight.description': 'Serin tonlu koyu lacivert.',
   'appearance.theme.graphite.name': 'Grafit',
   'appearance.theme.graphite.description':
-    'Renk yanlılığı olmayan nötr gri, renk işlerini değerlendirmek için.',
+    'Renk yanlılığı olmayan nötr gri, renk işlerini değerlendirmek için. Varsayılan.',
   'appearance.theme.nord.name': 'Nord',
   'appearance.theme.nord.description': 'Kısık kutup mavileri, uzun oturumlarda göze rahat gelir.',
   'appearance.theme.dracula.name': 'Dracula',
@@ -1611,6 +1619,7 @@ export const tr: TranslatedDictionary = {
   'diagnostics.env.imaging.simdOn': 'Etkin',
   'diagnostics.env.imaging.simdOff': 'Kullanılamıyor',
   'diagnostics.env.imaging.threads': 'libvips iş parçacıkları',
+  'diagnostics.env.imaging.workers': 'Görsel çalışanları',
   'diagnostics.env.imaging.codecs': "Codec'ler",
   'diagnostics.env.imaging.codecsHint':
     'Yeşil okur ve yazar, düz yalnızca okur, kehribar bu yapıda yok.',

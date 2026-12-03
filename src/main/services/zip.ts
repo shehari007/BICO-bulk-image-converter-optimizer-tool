@@ -1,6 +1,7 @@
-// archiver 8 is published as an ES module only, which cannot be required from
-// the CommonJS main bundle, so the 7.x line is pinned deliberately.
-import archiver from 'archiver'
+// archiver 8 is published as an ES module only. The main bundle is CommonJS,
+// which is fine from Electron 45 on: its Node 24 runtime loads a synchronous ES
+// module through require() without a flag, so the 7.x pin is no longer needed.
+import { ZipArchive } from 'archiver'
 import { createWriteStream, type WriteStream } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -18,7 +19,7 @@ const log = createLogger('zip')
  * flushed as it arrives, so peak memory is one image rather than the whole run.
  */
 export class ZipWriter {
-  private readonly archive: archiver.Archiver
+  private readonly archive: ZipArchive
   private readonly output: WriteStream
   private readonly closed: Promise<void>
   private entryCount = 0
@@ -27,7 +28,7 @@ export class ZipWriter {
 
   private constructor(path: string, compressionLevel: number) {
     this.output = createWriteStream(path)
-    this.archive = archiver('zip', {
+    this.archive = new ZipArchive({
       zlib: { level: clamp(Math.round(compressionLevel), 0, 9) },
       // Already compressed formats gain nothing from deflate, and forcing it
       // burns CPU that the encoders need. Store mode is chosen per entry below.

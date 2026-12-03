@@ -18,6 +18,7 @@ import {
   pickOutputFolder,
   pickZipPath,
   removeSelected,
+  retryFailed,
   startConversion,
   togglePause
 } from '../actions'
@@ -52,11 +53,11 @@ interface SectionMeta {
  * colour, which is the whole reason the rows carry an icon at all.
  */
 const SECTIONS: Record<SectionId, SectionMeta> = {
-  files: { labelKey: 'palette.section.files', icon: <FileAddOutlined />, tone: 'accent' },
+  files: { labelKey: 'palette.section.files', icon: <FileAddOutlined />, tone: 'slate' },
   conversion: {
     labelKey: 'palette.section.conversion',
     icon: <PlayCircleOutlined />,
-    tone: 'green'
+    tone: 'slate'
   },
   panels: { labelKey: 'palette.section.panels', icon: <AppstoreOutlined />, tone: 'violet' },
   appearance: {
@@ -64,7 +65,7 @@ const SECTIONS: Record<SectionId, SectionMeta> = {
     icon: <BgColorsOutlined />,
     tone: 'pink'
   },
-  presets: { labelKey: 'palette.section.presets', icon: <StarOutlined />, tone: 'amber' },
+  presets: { labelKey: 'palette.section.presets', icon: <StarOutlined />, tone: 'slate' },
   help: { labelKey: 'palette.section.help', icon: <QuestionCircleOutlined />, tone: 'cyan' }
 }
 
@@ -91,8 +92,34 @@ interface CommandSpec {
 
 const REPO_URL = 'https://github.com/shehari007/BICO-bulk-image-converter-optimizer-tool'
 
+const IS_MAC = navigator.userAgent.includes('Mac')
+
 /** Menu accelerators are written with the platform modifier, so labels match. */
-const ACCEL = navigator.userAgent.includes('Mac') ? 'Cmd' : 'Ctrl'
+const ACCEL = IS_MAC ? 'Cmd' : 'Ctrl'
+
+/**
+ * Key names as the platform prints them.
+ *
+ * A Mac user reads modifier glyphs, not words, in every menu they own, so a
+ * shortcut spelled "Cmd Shift O" looks like it came from somewhere else. Other
+ * platforms keep the words they print in their own menus.
+ */
+const MAC_KEYS: Record<string, string> = {
+  Cmd: '⌘',
+  Shift: '⇧',
+  Enter: '↩',
+  Backspace: '⌫',
+  Delete: '⌦',
+  Esc: 'esc'
+}
+
+function displayShortcut(shortcut: string): string {
+  if (!IS_MAC) return shortcut.split(' ').join(' + ')
+  return shortcut
+    .split(' ')
+    .map((key) => MAC_KEYS[key] ?? key)
+    .join('')
+}
 
 const ROW_HEIGHT = 40
 
@@ -208,6 +235,14 @@ export function CommandPalette(props: CommandPaletteProps): React.JSX.Element {
         section: 'conversion',
         shortcut: `${ACCEL} Enter`,
         run: () => void startConversion()
+      },
+      {
+        id: 'retry-failed',
+        nameKey: 'palette.command.retryFailed',
+        keywordsKey: 'palette.command.retryFailed.keywords',
+        section: 'conversion',
+        shortcut: '',
+        run: () => void retryFailed()
       },
       {
         id: 'pause',
@@ -458,7 +493,7 @@ export function CommandPalette(props: CommandPaletteProps): React.JSX.Element {
           onKeyDown={handleKeyDown}
           variant="borderless"
           size="large"
-          prefix={<Glyph bare icon={<SearchOutlined />} tone="accent" size="md" />}
+          prefix={<Glyph bare icon={<SearchOutlined />} tone="slate" size="md" />}
           placeholder={t('palette.search.placeholder')}
           aria-label={t('palette.search.aria')}
           aria-activedescendant={activeCommand ? `bico-command-${activeCommand.id}` : undefined}
@@ -516,19 +551,20 @@ export function CommandPalette(props: CommandPaletteProps): React.JSX.Element {
 
               {command.shortcut && (
                 <kbd
-                  className="bico-mono"
                   dir="ltr"
                   style={{
                     flex: '0 0 auto',
-                    fontSize: 11,
-                    paddingBlock: 2,
-                    paddingInline: 7,
-                    borderRadius: 6,
+                    fontFamily: 'inherit',
+                    fontSize: 12,
+                    letterSpacing: IS_MAC ? '0.08em' : undefined,
+                    paddingBlock: 1,
+                    paddingInline: 6,
+                    borderRadius: 4,
                     border: '1px solid var(--bico-border)',
                     color: 'var(--bico-text-secondary)'
                   }}
                 >
-                  {command.shortcut}
+                  {displayShortcut(command.shortcut)}
                 </kbd>
               )}
             </div>

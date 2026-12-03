@@ -2,20 +2,12 @@
 // shares with this strip. Duplicating it would let two screens disagree about
 // how long the same run took.
 /* eslint-disable react-refresh/only-export-components */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  DatabaseOutlined,
-  FileImageOutlined,
-  HddOutlined,
-  SwapOutlined,
-  ThunderboltOutlined
-} from '@ant-design/icons'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatCapabilities } from '@shared/formats'
 import { savingsPercent } from '@shared/utils'
+import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../store/useAppStore'
 import { formatCopyKey, useFormatBytes, useLocale, useT } from '../i18n'
-import { Glyph } from './Glyph'
-import type { GlyphTone } from './Glyph'
 
 /** Long enough that dragging the quality slider never queues a round trip. */
 const ESTIMATE_DEBOUNCE_MS = 400
@@ -52,19 +44,22 @@ export function useRunDuration(): (ms: number) => string {
 }
 
 export interface StatCardProps {
-  icon: React.ReactNode
-  /** Picks the glyph colour. Each tile takes a different one so the row scans. */
-  tone: GlyphTone
   value: React.ReactNode
   label: string
   /** Native tooltip for values the card has to truncate. */
   hint?: string
 }
 
+/**
+ * One cell of the readout: what is measured, then the reading.
+ *
+ * No icon. The four cells sit side by side in one frame and each label already
+ * says what its number is; a coloured glyph per cell only competed with the
+ * numbers for attention.
+ */
 export function StatCard(props: StatCardProps): React.JSX.Element {
   return (
     <div className="bico-stat" title={props.hint}>
-      <Glyph icon={props.icon} tone={props.tone} size="lg" />
       <div className="bico-stat-body">
         <div className="bico-stat-value">{props.value}</div>
         <div className="bico-stat-label">{props.label}</div>
@@ -87,14 +82,16 @@ export function StatsStrip(): React.JSX.Element {
   const formatBytes = useFormatBytes()
   const runDuration = useRunDuration()
 
-  const items = useAppStore((state) => state.items)
   const settings = useAppStore((state) => state.settings)
   const progress = useAppStore((state) => state.progress)
 
-  const fileIds = useMemo(() => items.map((item) => item.file.id), [items])
-  const sourceBytes = useMemo(
-    () => items.reduce((total, item) => total + item.file.size, 0),
-    [items]
+  // Only the set of files matters here, not their state. Subscribing to the
+  // items array itself made every row update during a run hand the estimate a
+  // fresh array, which restarted the estimate and rerendered the strip for
+  // changes it does not display.
+  const fileIds = useAppStore(useShallow((state) => state.items.map((item) => item.file.id)))
+  const sourceBytes = useAppStore((state) =>
+    state.items.reduce((total, item) => total + item.file.size, 0)
   )
 
   const [estimate, setEstimate] = useState(0)
@@ -123,7 +120,7 @@ export function StatsStrip(): React.JSX.Element {
     return () => clearTimeout(timer)
   }, [fileIds, settings])
 
-  if (items.length === 0) return <></>
+  if (fileIds.length === 0) return <></>
 
   const running =
     progress !== null &&
@@ -137,51 +134,43 @@ export function StatsStrip(): React.JSX.Element {
   return (
     <div className="bico-stats bico-fade-in">
       <StatCard
-        icon={<FileImageOutlined />}
-        tone="accent"
-        value={n(items.length)}
-        label={t(items.length === 1 ? 'stats.queued.one' : 'stats.queued.many')}
+        value={n(fileIds.length)}
+        label={t(fileIds.length === 1 ? 'stats.queued.one' : 'stats.queued.many')}
       />
 
-      <StatCard
-        icon={<DatabaseOutlined />}
-        tone="cyan"
-        value={formatBytes(sourceBytes)}
-        label={t('stats.sourceSize')}
-      />
+      <StatCard value={formatBytes(sourceBytes)} label={t('stats.sourceSize')} />
 
       <StatCard
-        icon={<SwapOutlined />}
-        tone="violet"
         value={capabilities ? capabilities.label : t('stats.targetFormat.original')}
-        label={
-          capabilities
-            ? t(formatCopyKey(capabilities.id, 'tagline'))
-            : t('stats.targetFormat.originalTagline')
-        }
+        // With the label above the reading, a tagline such as "The safe modern
+        // default" read as the name of the measurement. The cell is labelled
+        // plainly and the tagline moves into the tooltip with the description.
+        label={t('settings.format.label')}
         hint={
           capabilities
-            ? t(formatCopyKey(capabilities.id, 'description'))
-            : t('stats.targetFormat.originalHint')
+            ? `${t(formatCopyKey(capabilities.id, 'tagline'))}. ${t(formatCopyKey(capabilities.id, 'description'))}`
+            : `${t('stats.targetFormat.originalTagline')}. ${t('stats.targetFormat.originalHint')}`
         }
       />
 
       {running ? (
         <StatCard
-          icon={<ThunderboltOutlined />}
-          tone="amber"
           value={t('stats.throughput.value', {
             rate: n(progress.throughputMbps, {
               minimumFractionDigits: 1,
               maximumFractionDigits: 1
             })
           })}
-          label={t('stats.throughput.label', { duration: runDuration(progress.etaMs) })}
+          label={
+            // Until the first image settles there is no rate to project from,
+            // and the card read "0ms remaining" at the start of every run.
+            progress.completed + progress.failed + progress.skipped === 0
+              ? t('stats.throughput.estimating')
+              : t('stats.throughput.label', { duration: runDuration(progress.etaMs) })
+          }
         />
       ) : (
         <StatCard
-          icon={<HddOutlined />}
-          tone="green"
           value={
             estimate > 0 ? (
               <>

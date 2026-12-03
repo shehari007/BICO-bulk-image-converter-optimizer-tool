@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Button, Select, Tag, Tooltip } from 'antd'
+import { Button, Select, Tooltip } from 'antd'
 import { SaveOutlined, UndoOutlined } from '@ant-design/icons'
 import type { Preset } from '@shared/types'
 import { useAppStore } from '../store/useAppStore'
@@ -26,13 +26,14 @@ type PresetOptionType = {
   options?: PresetOptionType[]
 }
 
-const MODIFIED_TAG: React.CSSProperties = {
-  margin: 0,
+/** A warning dot and a word: the preset no longer matches what is on screen. */
+const MODIFIED_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
   flex: '0 0 auto',
-  fontSize: 11,
-  borderColor: 'transparent',
-  background: 'color-mix(in srgb, var(--bico-warning) 18%, transparent)',
-  color: 'var(--bico-warning)'
+  fontSize: 12,
+  color: 'var(--bico-text-secondary)'
 }
 
 export function PresetBar(): React.JSX.Element {
@@ -70,9 +71,8 @@ export function PresetBar(): React.JSX.Element {
     <div
       style={{
         display: 'flex',
-        flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 8,
+        gap: 6,
         minWidth: 0
       }}
     >
@@ -106,7 +106,10 @@ export function PresetBar(): React.JSX.Element {
 
       {presetDirty ? (
         <>
-          <Tag style={MODIFIED_TAG}>{t('settings.preset.modified')}</Tag>
+          <span style={MODIFIED_STYLE}>
+            <span className="bico-dot" style={{ background: 'var(--bico-warning)' }} />
+            {t('settings.preset.modified')}
+          </span>
           <Tooltip title={t('settings.preset.revertTooltip')}>
             <Button
               size="small"
@@ -118,10 +121,14 @@ export function PresetBar(): React.JSX.Element {
         </>
       ) : null}
 
+      {/* Icon only, so the picker, its state and its actions share one row. */}
       <Tooltip title={t('settings.preset.saveTooltip')}>
-        <Button size="small" icon={<SaveOutlined />} onClick={() => setPanel('presets')}>
-          {t('settings.preset.save')}
-        </Button>
+        <Button
+          size="small"
+          icon={<SaveOutlined />}
+          aria-label={t('settings.preset.save')}
+          onClick={() => setPanel('presets')}
+        />
       </Tooltip>
     </div>
   )

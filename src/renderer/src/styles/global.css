@@ -79,7 +79,121 @@ textarea,
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: var(--bico-surface);
 }
+
+/*
+ * The frame is panes, not cards. Title bar, queue, inspector and status bar
+ * meet edge to edge and are separated by single hairlines, the way a desktop
+ * tool is built, rather than floating as rounded boxes on a background the way
+ * a web dashboard is.
+ */
+
+/* ---- Title bar ---------------------------------------------------- */
+
+.bico-titlebar {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding-inline: 10px;
+  background: var(--bico-chrome);
+  border-bottom: 1px solid var(--bico-border);
+}
+
+/* On macOS the bar is the window's title bar: it drags the window, it leaves
+   room for the traffic lights, which always sit on the physical left whatever
+   the reading direction, and its controls opt back out of dragging. */
+:root[data-platform='mac'] .bico-titlebar {
+  -webkit-app-region: drag;
+  padding-left: 86px;
+}
+
+:root[data-platform='mac'][data-fullscreen='true'] .bico-titlebar {
+  padding-left: 10px;
+}
+
+:root[data-platform='mac']
+  .bico-titlebar
+  :is(button, a, input, [role='button'], .ant-dropdown-trigger) {
+  -webkit-app-region: no-drag;
+}
+
+.bico-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-inline: 4px 2px;
+}
+
+.bico-brand img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.bico-brand-name {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.bico-brand-version {
+  font-size: 12px;
+  color: var(--bico-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bico-titlebar-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bico-titlebar-spacer {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+.bico-titlebar-divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 18px;
+  margin-inline: 8px;
+  background: var(--bico-border);
+}
+
+/* Text buttons in the bar read as toolbar items: secondary text that comes up
+   to full strength on hover, with the inspector toggle held in its pressed
+   state while the inspector is open. */
+.bico-titlebar .ant-btn-text {
+  color: var(--bico-text-secondary);
+}
+
+.bico-titlebar .ant-btn-text:not(:disabled):hover,
+.bico-titlebar .ant-btn-text.is-active {
+  color: var(--bico-text);
+  background: color-mix(in srgb, var(--bico-text) 8%, transparent);
+}
+
+.bico-titlebar-progress {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  line-height: 0;
+}
+
+.bico-titlebar-progress .ant-progress-line {
+  margin: 0;
+}
+
+/* ---- Body ----------------------------------------------------------- */
 
 .bico-body {
   flex: 1 1 auto;
@@ -88,16 +202,34 @@ textarea,
   overflow: hidden;
 }
 
+.bico-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bico-surface);
+}
+
+.bico-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Inspector ------------------------------------------------------ */
+
 .bico-sidebar {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--bico-surface);
-  /* The seam faces the main area, which is the left edge once Arabic flips the
-     document, so this has to follow the writing direction rather than sit on a
-     fixed side of the window. */
-  border-inline-end: 1px solid var(--bico-border);
+  background: var(--bico-chrome);
+  /* The seam faces the queue, which is the inline start once the inspector
+     moved to the end, and it follows the reading direction for Arabic. */
+  border-inline-start: 1px solid var(--bico-border);
   overflow: hidden;
 }
 
@@ -106,29 +238,52 @@ textarea,
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px;
   /* Contain scrolling so a wheel event at the end of the list does not start
      scrolling the queue behind it. */
   overscroll-behavior: contain;
 }
 
-.bico-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.bico-inspector-head {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--bico-border);
 }
 
-.bico-content {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 16px 0;
-  overflow: hidden;
+/* Sections are rows divided by hairlines, not boxed cards. The open one is set
+   apart by its weight and by the content under it, not by a frame. */
+.bico-sidebar .ant-collapse-borderless {
+  background: transparent;
 }
+
+.bico-sidebar .ant-collapse-borderless > .ant-collapse-item {
+  border-bottom: 1px solid var(--bico-border);
+}
+
+.bico-sidebar .ant-collapse-borderless > .ant-collapse-item:last-child {
+  border-bottom: 1px solid var(--bico-border);
+}
+
+.bico-sidebar .ant-collapse-header:hover {
+  background: color-mix(in srgb, var(--bico-text) 4%, transparent);
+}
+
+.bico-sidebar .ant-collapse-item-active > .ant-collapse-header {
+  background: transparent;
+}
+
+.bico-section-summary {
+  margin-inline-start: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  font-size: 12px;
+  color: var(--bico-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Queue ------------------------------------------------------------ */
 
 .bico-queue {
   flex: 1 1 auto;
@@ -136,8 +291,6 @@ textarea,
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--bico-border);
-  border-radius: 14px;
   background: var(--bico-surface);
 }
 
@@ -145,6 +298,108 @@ textarea,
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+}
+
+.bico-queue-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bico-border);
+}
+
+.bico-queue-count {
+  font-weight: 600;
+  white-space: nowrap;
+  margin-inline-end: 4px;
+}
+
+.bico-queue .ant-table-thead > tr > th,
+.bico-queue .ant-table-thead .ant-table-cell {
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--bico-border);
+}
+
+.bico-queue .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* Row actions appear for the row under the pointer, the selected row and the
+   row holding keyboard focus. Shown on every row they were a column of red
+   bins that drew the eye away from the files. */
+.bico-row-actions {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.ant-table-row:hover .bico-row-actions,
+.ant-table-row-selected .bico-row-actions,
+.bico-row-actions:focus-within {
+  opacity: 1;
+}
+
+/* Status as a coloured dot and a word, not a filled pill. */
+.bico-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--bico-text-secondary);
+  white-space: nowrap;
+}
+
+.bico-state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: currentColor;
+}
+
+.bico-state[data-state='queued'] .bico-state-dot,
+.bico-state[data-state='cancelled'] .bico-state-dot {
+  background: var(--bico-text-muted);
+}
+
+.bico-state[data-state='running'] {
+  color: var(--bico-accent);
+}
+
+.bico-state[data-state='done'] .bico-state-dot {
+  background: var(--bico-success);
+}
+
+.bico-state[data-state='failed'] {
+  color: var(--bico-danger);
+}
+
+.bico-state[data-state='failed'] .bico-state-dot {
+  background: var(--bico-danger);
+}
+
+.bico-state[data-state='skipped'] .bico-state-dot {
+  background: var(--bico-warning);
+}
+
+.bico-backend {
+  display: inline-block;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.03em;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.bico-num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ================================================================ */
@@ -159,26 +414,13 @@ textarea,
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin: 16px;
   padding: 32px 24px;
-  border: 2px dashed var(--bico-border);
-  border-radius: 16px;
   text-align: center;
-  cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    background-color 160ms ease,
-    transform 160ms ease;
-}
-
-.bico-dropzone:hover {
-  border-color: color-mix(in srgb, var(--bico-accent) 60%, transparent);
+  transition: background-color 160ms ease;
 }
 
 .bico-dropzone.is-over {
-  border-color: var(--bico-accent);
-  background: color-mix(in srgb, var(--bico-accent) 8%, transparent);
-  transform: scale(1.005);
+  background: color-mix(in srgb, var(--bico-accent) 6%, transparent);
 }
 
 /* Covers the whole window while a drag is in progress, so a user aiming badly
@@ -190,9 +432,8 @@ textarea,
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--bico-canvas) 82%, transparent);
-  backdrop-filter: blur(6px);
-  border: 3px dashed var(--bico-accent);
+  background: color-mix(in srgb, var(--bico-canvas) 86%, transparent);
+  border: 2px solid var(--bico-accent);
   pointer-events: none;
 }
 
@@ -200,19 +441,33 @@ textarea,
 /* Stat strip                                                        */
 /* ================================================================ */
 
+/* One readout rather than a row of cards. The cells share a single frame and
+   are divided by hairlines: the grid gap shows the frame colour through, so
+   the dividers follow the cells however the row wraps. */
 .bico-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
+  gap: 1px;
+  background: var(--bico-border);
+  border: 1px solid var(--bico-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* In the main column the readout is a pane header: full bleed, closed only by
+   the hairline under it. */
+.bico-content > .bico-stats {
+  flex: 0 0 auto;
+  border: 0;
+  border-bottom: 1px solid var(--bico-border);
+  border-radius: 0;
 }
 
 .bico-stat {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--bico-border);
-  border-radius: 12px;
+  padding: 10px 14px;
   background: var(--bico-surface);
   min-width: 0;
 }
@@ -224,31 +479,93 @@ textarea,
   width: 36px;
   height: 36px;
   flex: 0 0 auto;
-  border-radius: 10px;
+  border-radius: 6px;
   font-size: 18px;
 }
 
 .bico-stat-body {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .bico-stat-value {
   font-size: 18px;
-  font-weight: 650;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .bico-stat-label {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  /* The label sits above its number whatever order the markup gives them, the
+     way a meter is read: what it measures, then the reading. */
+  order: -1;
+  font-size: 12px;
   color: var(--bico-text-muted);
-  white-space: nowrap;
+  /* Two lines before an ellipsis. A label such as "Average per image" does not
+     fit one line of a 150 pixel tile, and cutting it to "Average per i..." told
+     the reader nothing. Tiles in a row stretch together, so they stay even. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+/* A value with a note beside it may wrap, so the note drops under the value
+   rather than pushing it into an ellipsis in a narrow tile. */
+.bico-stat-value:has(.bico-stat-note) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  white-space: normal;
+}
+
+.bico-stat-note {
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+/* The run outcome: one line of status with a small mark in the colour that
+   carries the meaning, set above the readout it summarises. */
+.bico-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-block: 4px 18px;
+}
+
+.bico-outcome-mark {
+  font-size: 22px;
+  line-height: 1;
+  margin-block-start: 2px;
+}
+
+.bico-outcome-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* A select option with a count at the inline end, used by the status filter. */
+.bico-option-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bico-option-count > .bico-mono {
+  font-size: 12px;
+  color: var(--bico-text-muted);
 }
 
 /* ================================================================ */
@@ -259,13 +576,13 @@ textarea,
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 34px;
-  padding: 0 14px;
+  gap: 16px;
+  height: 26px;
+  padding: 0 12px;
   font-size: 12px;
-  color: var(--bico-text-secondary);
+  color: var(--bico-text-muted);
   border-top: 1px solid var(--bico-border);
-  background: var(--bico-surface);
+  background: var(--bico-chrome);
   overflow-x: auto;
   overflow-y: hidden;
   white-space: nowrap;
@@ -308,22 +625,19 @@ textarea,
 .bico-card {
   position: relative;
   border: 1px solid var(--bico-border);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--bico-surface-raised);
   cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    transform 140ms ease;
+  transition: border-color 140ms ease;
 }
 
 /*
- * The lift alone was the only feedback here, and it is easy to miss on a grid
- * of thumbnails where several tiles sit at different heights anyway. Warming
- * the border towards the accent says which tile the pointer is actually on.
+ * Hover warms the border towards the accent and nothing else. The tile no
+ * longer lifts: movement on hover is a marketing page habit, and on a grid of
+ * thumbnails it made the whole view twitch as the pointer crossed it.
  */
 .bico-card:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--bico-accent) 45%, var(--bico-border));
 }
 
@@ -367,6 +681,14 @@ textarea,
   inset-inline-end: 6px;
 }
 
+/* Over a photograph the status needs its own ground to be read at all. */
+.bico-card-badge .bico-state {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bico-surface) 88%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bico-border) 70%, transparent);
+}
+
 /* ================================================================ */
 /* Before and after comparison                                       */
 /* ================================================================ */
@@ -375,7 +697,7 @@ textarea,
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 8px;
   background: repeating-conic-gradient(var(--bico-surface-overlay) 0% 25%, transparent 0% 50%) 50% /
     20px 20px;
   touch-action: none;
@@ -439,14 +761,8 @@ textarea,
   align-items: center;
   gap: 18px;
   padding: 22px 24px;
-  border-radius: 16px;
-  background:
-    radial-gradient(
-      120% 140% at 0% 0%,
-      color-mix(in srgb, var(--bico-accent) 22%, transparent),
-      transparent 60%
-    ),
-    var(--bico-surface-raised);
+  border-radius: 10px;
+  background: var(--bico-surface-raised);
   border: 1px solid var(--bico-border);
 }
 
@@ -454,11 +770,11 @@ textarea,
   width: 68px;
   height: 68px;
   flex: 0 0 auto;
-  border-radius: 18px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--bico-accent) 18%, transparent);
-  border: 1px solid color-mix(in srgb, var(--bico-accent) 40%, transparent);
+  background: var(--bico-surface);
+  border: 1px solid var(--bico-border);
 }
 
 .bico-kv {
@@ -502,11 +818,11 @@ textarea,
 }
 
 .bico-section-title {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--bico-text-muted);
+  /* Sentence case at the body weight's next step up. Tracked capitals at
+     eleven pixels shout without being any easier to read. */
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bico-text-secondary);
   margin: 4px 2px 8px;
 }
 
@@ -536,14 +852,62 @@ textarea,
 }
 
 /* ================================================================ */
+/* Control refinements                                               */
+/* ================================================================ */
+
+/* Dialogs and drawers get a hairline edge. On a dark theme the overlay surface
+   sits only a step above the dimmed window, and a shadow alone did not draw a
+   clear enough line between the two. Ant Design 6 names the dialog box
+   ant-modal-container and the drawer panel ant-drawer-section. */
+/* Prefixed with :root to outrank the component styles, which are injected at
+   runtime after this sheet and would otherwise win on equal specificity. */
+:root .ant-modal .ant-modal-container {
+  box-shadow:
+    0 0 0 1px var(--bico-border),
+    0 16px 48px rgb(0 0 0 / 28%);
+}
+
+/* A drawer only has one exposed edge, the one facing the window. */
+:root .ant-drawer .ant-drawer-section {
+  box-shadow: 0 0 0 1px var(--bico-border);
+}
+
+/* A block segmented control splits its width evenly, which cut the longer
+   labels of a five way choice to "Cont..." and "Out..." while "Fill" had room
+   to spare. From four options up, each segment starts from the width its own
+   label needs and the remainder is shared out, so nothing is cut while it
+   fits. Fewer options keep the even split, which reads better as a toggle. */
+.ant-segmented-block:has(.ant-segmented-item:nth-child(4)) .ant-segmented-item {
+  flex: 1 1 auto;
+}
+
+/* Slider marks are centred on their value, so a label at either end of the
+   track hung half outside its column and "Small" was clipped by the sidebar
+   edge. End labels are pinned inside the track instead, mirrored for a right
+   to left layout, and set at the size of the hint text beneath them. */
+.ant-slider-mark-text {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ant-slider-mark-text[style*='left: 0%'],
+.ant-slider-mark-text[style*='right: 0%'] {
+  transform: none !important;
+}
+
+.ant-slider-mark-text[style*='left: 100%'] {
+  transform: translateX(-100%) !important;
+}
+
+.ant-slider-mark-text[style*='right: 100%'] {
+  transform: translateX(100%) !important;
+}
+
+/* ================================================================ */
 /* Responsive                                                        */
 /* ================================================================ */
 
 @media (max-width: 900px) {
-  .bico-content {
-    padding: 10px 10px 0;
-  }
-
   .bico-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -598,38 +962,17 @@ textarea,
   gap: 18px;
   padding: 20px 22px;
   margin-bottom: 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   border: 1px solid var(--bico-border);
-  background:
-    radial-gradient(
-      130% 150% at 0% 0%,
-      color-mix(in srgb, var(--bico-accent) 24%, transparent),
-      transparent 62%
-    ),
-    var(--bico-surface-raised);
+  background: var(--bico-surface-raised);
 }
 
 .bico-welcome-mark {
   width: 72px;
   height: 72px;
   flex: 0 0 auto;
-  border-radius: 18px;
+  border-radius: 12px;
   display: block;
-  /* A slow breath rather than a spin. The mark should feel alive without
-     asking to be looked at. */
-  animation: bico-welcome-breathe 4.5s ease-in-out infinite;
-}
-
-@keyframes bico-welcome-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 0 color-mix(in srgb, var(--bico-accent) 0%, transparent));
-  }
-  50% {
-    transform: scale(1.035);
-    filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--bico-accent) 38%, transparent));
-  }
 }
 
 .bico-welcome-facts {
@@ -645,15 +988,13 @@ textarea,
   gap: 10px;
   min-width: 0;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid var(--bico-border);
   background: var(--bico-surface-raised);
 }
 
 .bico-welcome-fact-label {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--bico-text-muted);
 }
 

@@ -267,6 +267,7 @@ function buildReport(
   lines.push(`- sharp: ${system.imaging.sharp}`)
   lines.push(`- libvips: ${system.imaging.libvips}`)
   lines.push(`- SIMD: ${yesNo(system.imaging.simd)}`)
+  lines.push(`- image workers: ${system.imaging.workers}`)
   lines.push(`- libvips threads: ${system.imaging.concurrency}`)
   for (const [id, support] of Object.entries(system.imaging.formats)) {
     lines.push(`- Codec ${id}: read ${yesNo(support.input)}, write ${yesNo(support.output)}`)
@@ -537,6 +538,7 @@ export function DiagnosticsPanel(props: DiagnosticsPanelProps): React.JSX.Elemen
             ? t('diagnostics.env.imaging.simdOn')
             : t('diagnostics.env.imaging.simdOff')
         },
+        { label: t('diagnostics.env.imaging.workers'), value: String(system.imaging.workers) },
         { label: t('diagnostics.env.imaging.threads'), value: String(system.imaging.concurrency) },
         {
           label: t('diagnostics.env.imaging.codecs'),

@@ -42,10 +42,10 @@ export const appearance = {
   'appearance.language.rtl': 'Arabic also flips the whole layout to right to left.',
 
   'appearance.theme.midnight.name': 'Midnight',
-  'appearance.theme.midnight.description': 'Deep navy with a cool cast. The default.',
+  'appearance.theme.midnight.description': 'Deep navy with a cool cast.',
   'appearance.theme.graphite.name': 'Graphite',
   'appearance.theme.graphite.description':
-    'Neutral grey with no colour cast, for judging colour work.',
+    'Neutral grey with no colour cast, for judging colour work. The default.',
   'appearance.theme.nord.name': 'Nord',
   'appearance.theme.nord.description': 'Muted arctic blues, easy on the eyes over long sessions.',
   'appearance.theme.dracula.name': 'Dracula',
@@ -109,6 +109,7 @@ export const appearance = {
   'diagnostics.env.imaging.simdOn': 'Enabled',
   'diagnostics.env.imaging.simdOff': 'Not available',
   'diagnostics.env.imaging.threads': 'libvips threads',
+  'diagnostics.env.imaging.workers': 'Image workers',
   'diagnostics.env.imaging.codecs': 'Codecs',
   'diagnostics.env.imaging.codecsHint':
     'Green reads and writes, plain reads only, amber is not in this build.',

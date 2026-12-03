@@ -125,6 +125,23 @@ progress bar than converting.
 Cancellation sets a flag that lanes check before claiming the next file. Work already inside a
 worker is allowed to finish, so no output is ever left half written and the archive closes cleanly.
 
+### The libuv thread pool
+
+Every sharp call is queued on libuv's thread pool, and that pool belongs to the process, not to a
+thread. The image workers share it with each other and with the main thread's thumbnails, probes
+and file writes. Left at its default of four threads it capped the whole app at four images in
+flight however many workers were running, which is what `src/main/threadpool.ts` fixes: it sets
+`UV_THREADPOOL_SIZE` to the core count plus headroom, and it has to be the first import of the main
+entry because libuv reads the variable once, on first use.
+
+### Row updates reach the renderer in batches
+
+A run sends one job update when a lane claims a file and another when it finishes, and an import
+sends a thumbnail and a probe per file. `store/bridge.ts` collects these keyed by file and applies
+them every 40 milliseconds in one pass over the queue, so the cost of an update no longer grows
+with the length of the queue and rows that did not change keep their identity. Anything that has
+to agree with the rows at a precise moment, such as the run summary, flushes the buffer first.
+
 ## GPU acceleration
 
 WebGPU exists only in the renderer, so the main process cannot call it. The protocol is:

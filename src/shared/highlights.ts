@@ -15,46 +15,46 @@ export interface ReleaseHighlight {
   /** Key for the one sentence explanation. */
   bodyKey: string
   /** Icon tone, matching the Glyph tones in the renderer. */
-  tone: 'accent' | 'violet' | 'green' | 'amber' | 'rose' | 'cyan' | 'teal' | 'orange' | 'pink'
+  tone: 'slate' | 'accent' | 'green' | 'amber' | 'rose'
 }
 
-export const RELEASE_VERSION = '3.0.0'
+export const RELEASE_VERSION = '3.1.0'
 
 export const RELEASE_HIGHLIGHTS: ReleaseHighlight[] = [
   {
-    id: 'threads',
-    titleKey: 'welcome.highlight.threads.title',
-    bodyKey: 'welcome.highlight.threads.body',
-    tone: 'accent'
+    id: 'speed',
+    titleKey: 'welcome.highlight.speed.title',
+    bodyKey: 'welcome.highlight.speed.body',
+    tone: 'slate'
   },
   {
-    id: 'gpu',
-    titleKey: 'welcome.highlight.gpu.title',
-    bodyKey: 'welcome.highlight.gpu.body',
-    tone: 'violet'
+    id: 'queue',
+    titleKey: 'welcome.highlight.queue.title',
+    bodyKey: 'welcome.highlight.queue.body',
+    tone: 'slate'
   },
   {
-    id: 'formats',
-    titleKey: 'welcome.highlight.formats.title',
-    bodyKey: 'welcome.highlight.formats.body',
-    tone: 'green'
+    id: 'sort',
+    titleKey: 'welcome.highlight.sort.title',
+    bodyKey: 'welcome.highlight.sort.body',
+    tone: 'slate'
   },
   {
-    id: 'preview',
-    titleKey: 'welcome.highlight.preview.title',
-    bodyKey: 'welcome.highlight.preview.body',
-    tone: 'cyan'
+    id: 'retry',
+    titleKey: 'welcome.highlight.retry.title',
+    bodyKey: 'welcome.highlight.retry.body',
+    tone: 'slate'
   },
   {
-    id: 'languages',
-    titleKey: 'welcome.highlight.languages.title',
-    bodyKey: 'welcome.highlight.languages.body',
-    tone: 'amber'
+    id: 'reveal',
+    titleKey: 'welcome.highlight.reveal.title',
+    bodyKey: 'welcome.highlight.reveal.body',
+    tone: 'slate'
   },
   {
-    id: 'themes',
-    titleKey: 'welcome.highlight.themes.title',
-    bodyKey: 'welcome.highlight.themes.body',
-    tone: 'pink'
+    id: 'workspace',
+    titleKey: 'welcome.highlight.workspace.title',
+    bodyKey: 'welcome.highlight.workspace.body',
+    tone: 'slate'
   }
 ]

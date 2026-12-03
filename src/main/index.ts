@@ -1,5 +1,8 @@
-import { BrowserWindow, app, dialog } from 'electron'
+// Has to run before anything queues work on the libuv thread pool.
+import './threadpool'
+import { BrowserWindow, app, dialog, ipcMain } from 'electron'
 import { join } from 'node:path'
+import { SEND } from '@shared/channels'
 import { errorMessage } from '@shared/utils'
 import { registerIpc, forwardOpenedFiles } from './ipc'
 import { buildMenu } from './menu'
@@ -87,21 +90,24 @@ async function bootstrap(): Promise<void> {
   registerIpc(window, pool)
   installTray(window)
 
+  // Files handed over on the command line, or by the OS before the window
+  // existed, are forwarded once the renderer says it is listening. Waiting on
+  // did-finish-load instead raced it: loadFile resolves on that same event, so
+  // a listener attached afterwards never fired and "Open with BICO" on a cold
+  // start opened an empty queue.
+  const startupPaths = [
+    ...queuedOpenPaths.splice(0),
+    ...process.argv.slice(app.isPackaged ? 1 : 2).filter((arg) => !arg.startsWith('-'))
+  ]
+  if (startupPaths.length > 0) {
+    ipcMain.once(SEND.rendererReady, () => forwardOpenedFiles(window, startupPaths))
+  }
+
   if (process.env.ELECTRON_RENDERER_URL) {
     await window.loadURL(process.env.ELECTRON_RENDERER_URL)
     window.webContents.openDevTools({ mode: 'detach' })
   } else {
     await window.loadFile(join(__dirname, '../renderer/index.html'))
-  }
-
-  const startupPaths = [
-    ...queuedOpenPaths,
-    ...process.argv.slice(app.isPackaged ? 1 : 2).filter((arg) => !arg.startsWith('-'))
-  ]
-  if (startupPaths.length > 0) {
-    window.webContents.once('did-finish-load', () => {
-      forwardOpenedFiles(window, startupPaths)
-    })
   }
 
   window.on('closed', () => {

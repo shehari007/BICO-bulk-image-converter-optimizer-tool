@@ -15,22 +15,22 @@ export const welcome = {
   'welcome.fact.graphics': 'Graphics',
   'welcome.fact.graphicsNone': 'No usable adapter, conversions run on the processor',
 
-  'welcome.highlight.threads.title': 'Nothing blocks',
-  'welcome.highlight.threads.body':
-    'Encoding runs in a pool of native worker threads sized to your processor.',
-  'welcome.highlight.gpu.title': 'GPU acceleration',
-  'welcome.highlight.gpu.body':
-    'Resize, filters and colour work run as compute shaders on your graphics adapter, with a fall back to the processor.',
-  'welcome.highlight.formats.title': 'Nine output formats',
-  'welcome.highlight.formats.body':
-    'From JPEG and PNG to AVIF, JPEG XL and JPEG 2000, each with its own encoder controls.',
-  'welcome.highlight.preview.title': 'See it before you run it',
-  'welcome.highlight.preview.body':
-    'A live before and after comparison at your current settings, with the projected output size.',
-  'welcome.highlight.languages.title': 'Three languages',
-  'welcome.highlight.languages.body':
-    'English, Turkish and Arabic throughout, with the layout mirroring for Arabic.',
-  'welcome.highlight.themes.title': 'Eight themes',
-  'welcome.highlight.themes.body':
-    'Complete palettes rather than accent swaps, each previewed live before you choose.'
+  'welcome.highlight.speed.title': 'Faster batches',
+  'welcome.highlight.speed.body':
+    'Every worker thread now encodes at the same time. Before, at most four images were in progress at once whatever your core count, so a large run finishes about one and a half times sooner on a ten core machine, with more to gain on bigger ones.',
+  'welcome.highlight.queue.title': 'A queue that keeps up',
+  'welcome.highlight.queue.body':
+    'Thumbnails and results reach the list in batches, so ten thousand rows import, update and scroll as smoothly as ten.',
+  'welcome.highlight.sort.title': 'Sort and filter',
+  'welcome.highlight.sort.body':
+    'Sort by name, dimensions, size, output or status, see how many images each filter holds, and double click a row to preview it.',
+  'welcome.highlight.retry.title': 'Retry only what failed',
+  'welcome.highlight.retry.body':
+    'Rerun just the failed images from the run summary or the command palette, with whatever settings are on screen now.',
+  'welcome.highlight.reveal.title': 'Follow every file',
+  'welcome.highlight.reveal.body':
+    'Rows show which images are being converted right now, and each finished one opens its result in your file manager.',
+  'welcome.highlight.workspace.title': 'A redesigned workspace',
+  'welcome.highlight.workspace.body':
+    'Settings sit in an inspector beside the queue, the panes meet edge to edge, colour is kept for what it means, and on macOS the toolbar is the title bar. Underneath it all, Electron 45 and the latest sharp.'
 } as const

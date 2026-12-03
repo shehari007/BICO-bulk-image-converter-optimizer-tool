@@ -1,30 +1,25 @@
 import { useCallback, useMemo } from 'react'
-import { App as AntApp, Button, Collapse, List, Modal, Result, Space, Typography } from 'antd'
+import { App as AntApp, Button, Collapse, List, Modal, Space, Typography } from 'antd'
 import {
   CheckCircleOutlined,
-  ClockCircleOutlined,
   CloseCircleOutlined,
-  CompressOutlined,
   CopyOutlined,
-  DatabaseOutlined,
   DeploymentUnitOutlined,
-  FieldTimeOutlined,
+  ExclamationCircleOutlined,
   FileSearchOutlined,
   FileTextOutlined,
   FolderOpenOutlined,
-  HddOutlined,
   MinusCircleOutlined,
-  PercentageOutlined
+  RedoOutlined
 } from '@ant-design/icons'
 import { formatCapabilities } from '@shared/formats'
 import { errorMessage, percentOf } from '@shared/utils'
+import { retryFailed } from '../actions'
 import { useAppStore } from '../store/useAppStore'
 import { useBreakpoint } from '../hooks/useBreakpoint'
 import { useFormatBytes, useLocale, useT } from '../i18n'
 import { Glyph } from './Glyph'
-import type { GlyphTone } from './Glyph'
 import { useRunDuration } from './StatsStrip'
-import type { ResultProps } from 'antd'
 
 const { Paragraph, Text } = Typography
 
@@ -36,8 +31,8 @@ interface SummaryModalProps {
 interface StatTile {
   label: string
   value: string
-  icon: React.JSX.Element
-  tone: GlyphTone
+  /** A short qualifier set beside the value, such as the share saved. */
+  note?: { text: string; colour: string }
 }
 
 const SECTION_TITLE: React.CSSProperties = {
@@ -63,6 +58,11 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
   const formatBytes = useFormatBytes()
   const runDuration = useRunDuration()
   const summary = useAppStore((state) => state.summary)
+  // Counted from the queue rather than the summary, because a retry is only
+  // possible for rows that are still in it and still failed.
+  const retryable = useAppStore((state) =>
+    state.items.reduce((count, item) => count + (item.state === 'failed' ? 1 : 0), 0)
+  )
 
   const tiles = useMemo<StatTile[]>(() => {
     if (!summary) return []
@@ -72,62 +72,49 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
     return [
       {
         label: t('summary.tile.converted'),
-        value: n(summary.processed),
-        icon: <CheckCircleOutlined />,
-        tone: 'green'
+        value: n(summary.processed)
       },
       {
         label: t('summary.tile.failed'),
-        value: n(summary.failed),
-        icon: <CloseCircleOutlined />,
-        tone: 'rose'
+        value: n(summary.failed)
       },
       {
         label: t('summary.tile.skipped'),
-        value: n(summary.skipped),
-        icon: <MinusCircleOutlined />,
-        tone: 'slate'
+        value: n(summary.skipped)
       },
       {
         label: t('summary.tile.totalTime'),
-        value: runDuration(summary.durationMs),
-        icon: <ClockCircleOutlined />,
-        tone: 'cyan'
+        value: runDuration(summary.durationMs)
       },
       {
         label: t('summary.tile.averagePerImage'),
-        value: runDuration(average),
-        icon: <FieldTimeOutlined />,
-        tone: 'violet'
+        value: runDuration(average)
       },
       {
         label: t('summary.tile.sizeBefore'),
-        value: formatBytes(summary.bytesIn),
-        icon: <DatabaseOutlined />,
-        tone: 'orange'
+        value: formatBytes(summary.bytesIn)
       },
       {
         label: t('summary.tile.sizeAfter'),
-        value: formatBytes(summary.bytesOut),
-        icon: <HddOutlined />,
-        tone: 'teal'
+        value: formatBytes(summary.bytesOut)
       },
       {
+        // The share sits beside the bytes rather than in a tile of its own. As
+        // a ninth tile it was left alone on a third row, cut to "78.2 perc...".
         label: t('summary.tile.saved'),
         value: formatBytes(Math.max(0, summary.savedBytes)),
-        icon: <CompressOutlined />,
-        tone: 'amber'
-      },
-      {
-        label: t('summary.tile.savedPercent'),
-        value: t('summary.tile.savedPercentValue', {
-          percent: n(summary.savedPercent, {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1
-          })
-        }),
-        icon: <PercentageOutlined />,
-        tone: 'pink'
+        note:
+          summary.savedPercent > 0
+            ? {
+                text: t('summary.tile.savedShare', {
+                  percent: n(summary.savedPercent, {
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1
+                  })
+                }),
+                colour: 'var(--bico-success)'
+              }
+            : undefined
       }
     ]
   }, [formatBytes, n, runDuration, summary, t])
@@ -149,11 +136,13 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
     return <Modal open={false} footer={null} onCancel={onClose} />
   }
 
-  const status: ResultProps['status'] = summary.cancelled
-    ? 'info'
+  // The outcome is said once, in words, with one small mark in the colour that
+  // means it. A seventy pixel badge above the title said the same thing louder.
+  const outcome = summary.cancelled
+    ? { icon: <MinusCircleOutlined />, colour: 'var(--bico-text-secondary)' }
     : summary.failed > 0
-      ? 'warning'
-      : 'success'
+      ? { icon: <ExclamationCircleOutlined />, colour: 'var(--bico-warning)' }
+      : { icon: <CheckCircleOutlined />, colour: 'var(--bico-success)' }
 
   const title = summary.cancelled
     ? t('summary.result.cancelled')
@@ -192,24 +181,43 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
       title={t('summary.title')}
       width={Math.min(760, Math.max(320, width - 48))}
       footer={
-        <Button type="primary" onClick={onClose}>
-          {t('action.close')}
-        </Button>
+        <Space wrap style={{ justifyContent: 'flex-end' }}>
+          {retryable > 0 && (
+            <Button
+              icon={<Glyph bare icon={<RedoOutlined />} tone="slate" size="md" />}
+              onClick={() => void retryFailed()}
+            >
+              {t('summary.retry', { count: n(retryable) })}
+            </Button>
+          )}
+          <Button type="primary" onClick={onClose}>
+            {t('action.close')}
+          </Button>
+        </Space>
       }
     >
-      <Result
-        status={status}
-        title={title}
-        subTitle={subTitle}
-        style={{ paddingBlock: '8px 20px', paddingInline: 0 }}
-      />
+      <div className="bico-outcome">
+        <span className="bico-outcome-mark" style={{ color: outcome.colour }} aria-hidden>
+          {outcome.icon}
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div className="bico-outcome-title">{title}</div>
+          <Text type="secondary">{subTitle}</Text>
+        </div>
+      </div>
 
       <div className="bico-stats">
         {tiles.map((tile) => (
           <div className="bico-stat" key={tile.label}>
-            <Glyph icon={tile.icon} tone={tile.tone} size="md" />
             <div className="bico-stat-body">
-              <div className="bico-stat-value">{tile.value}</div>
+              <div className="bico-stat-value">
+                {tile.value}
+                {tile.note && (
+                  <span className="bico-stat-note" style={{ color: tile.note.colour }}>
+                    {tile.note.text}
+                  </span>
+                )}
+              </div>
               <div className="bico-stat-label">{tile.label}</div>
             </div>
           </div>
@@ -264,7 +272,7 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
 
       <div style={{ marginBlockStart: 20 }}>
         <div className="bico-section-title" style={SECTION_TITLE}>
-          <Glyph bare icon={<FolderOpenOutlined />} tone="green" size="sm" />
+          <Glyph bare icon={<FolderOpenOutlined />} tone="slate" size="sm" />
           {t('summary.output.title')}
         </div>
         <Paragraph
@@ -281,7 +289,7 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
         </Paragraph>
         <Space wrap>
           <Button
-            icon={<Glyph bare icon={<FolderOpenOutlined />} tone="green" size="md" />}
+            icon={<Glyph bare icon={<FolderOpenOutlined />} tone="slate" size="md" />}
             disabled={!summary.outputLocation}
             onClick={() => void window.bico.system.openPath(summary.outputLocation)}
           >
@@ -296,7 +304,7 @@ export function SummaryModal(props: SummaryModalProps): React.JSX.Element {
           </Button>
           {summary.reportPath && (
             <Button
-              icon={<Glyph bare icon={<FileTextOutlined />} tone="amber" size="md" />}
+              icon={<Glyph bare icon={<FileTextOutlined />} tone="slate" size="md" />}
               onClick={() => {
                 if (summary.reportPath) void window.bico.system.openPath(summary.reportPath)
               }}

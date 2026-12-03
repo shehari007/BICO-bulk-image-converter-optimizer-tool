@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Alert, Button, Flex, Input, Segmented, Select, Slider, Tag, Tooltip } from 'antd'
-import { FileZipOutlined, FolderOpenOutlined, FontColorsOutlined } from '@ant-design/icons'
+import { FileZipOutlined, FolderOpenOutlined } from '@ant-design/icons'
 import { outputExtension } from '@shared/formats'
 import { TEMPLATE_TOKENS, resolveTemplate, type TemplateToken } from '@shared/naming'
 import type {
@@ -13,10 +13,7 @@ import type {
 } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
-
-const TONE = SECTION_TONES.output
 
 /**
  * Stand in for the filename preview before anything has been imported.
@@ -170,7 +167,7 @@ export function OutputSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field label={t('settings.output.target.label')} icon={<FolderOpenOutlined />} tone={TONE}>
+      <Field label={t('settings.output.target.label')}>
         <Segmented<OutputTarget>
           block
           size="small"
@@ -339,7 +336,7 @@ export function OutputSection(): React.JSX.Element {
         </Flex>
       </Field>
 
-      <Field label={t('settings.output.case.label')} icon={<FontColorsOutlined />} tone={TONE}>
+      <Field label={t('settings.output.case.label')}>
         <Select<CaseTransform>
           value={output.caseTransform}
           options={CASE_KEYS.map((entry) => ({ value: entry.value, label: t(entry.label) }))}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Collapse, Tag } from 'antd'
+import { Collapse } from 'antd'
 import {
   AppstoreOutlined,
   BgColorsOutlined,
@@ -244,19 +244,6 @@ function performanceSummary(performance: PerformanceSettings, t: Translate): str
   return summarise(parts, t)
 }
 
-const BADGE_STYLE: React.CSSProperties = {
-  margin: 0,
-  flex: '0 0 auto',
-  maxWidth: '48%',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-  fontSize: 11,
-  borderColor: 'transparent',
-  background: 'color-mix(in srgb, var(--bico-accent) 16%, transparent)',
-  color: 'var(--bico-accent)'
-}
-
 const HEADER_STYLE: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -279,11 +266,18 @@ function sectionLabel(
 ): React.JSX.Element {
   return (
     <div style={HEADER_STYLE}>
-      <Glyph icon={icon} tone={tone} size="md" />
+      <Glyph bare icon={icon} tone={tone} size="sm" />
       <span className="bico-truncate" style={HEADER_NAME}>
         {name}
       </span>
-      {badge === null ? null : <Tag style={BADGE_STYLE}>{badge}</Tag>}
+      {/* The section's current values, in words, so a collapsed inspector
+          still says what each section is set to. Plain muted text rather than
+          a tinted pill: it is information, not a control. */}
+      {badge === null ? null : (
+        <span className="bico-section-summary" title={badge}>
+          {badge}
+        </span>
+      )}
     </div>
   )
 }
@@ -401,19 +395,14 @@ export function SettingsSidebar(): React.JSX.Element {
 
   return (
     <>
-      <div
-        style={{
-          flex: '0 0 auto',
-          padding: '10px 12px',
-          borderBottom: '1px solid var(--bico-border)'
-        }}
-      >
+      <div className="bico-inspector-head">
         <PresetBar />
       </div>
 
       <div className="bico-sidebar-scroll">
         <Collapse
           accordion
+          bordered={false}
           expandIconPlacement="end"
           activeKey={openKey === '' ? [] : [openKey]}
           onChange={(keys) => setOpenKey(keys[0] ?? '')}

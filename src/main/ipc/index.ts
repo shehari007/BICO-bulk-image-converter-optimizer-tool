@@ -1,4 +1,4 @@
-import { app, clipboard, dialog, ipcMain, shell } from 'electron'
+import { app, clipboard, dialog, ipcMain, nativeTheme, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { basename } from 'node:path'
@@ -86,7 +86,8 @@ export function registerIpc(window: BrowserWindow, pool: WorkerPool): void {
       imaging: {
         ...info.imaging,
         sharp: poolInfo.sharp !== 'unknown' ? poolInfo.sharp : info.imaging.sharp,
-        libvips: poolInfo.libvips !== 'unknown' ? poolInfo.libvips : info.imaging.libvips
+        libvips: poolInfo.libvips !== 'unknown' ? poolInfo.libvips : info.imaging.libvips,
+        workers: poolInfo.size
       }
     }
   })
@@ -110,8 +111,10 @@ export function registerIpc(window: BrowserWindow, pool: WorkerPool): void {
     shell.showItemInFolder(target)
   })
 
-  ipcMain.handle(INVOKE.systemCopyText, (_event, text: string) => {
-    clipboard.writeText(text)
+  // The clipboard became asynchronous in Electron 44. Awaiting it means a copy
+  // that fails rejects the renderer's call instead of reporting success.
+  ipcMain.handle(INVOKE.systemCopyText, async (_event, text: string) => {
+    await clipboard.writeText(text)
   })
 
   ipcMain.handle(INVOKE.systemRelaunch, () => {
@@ -407,6 +410,15 @@ export function registerIpc(window: BrowserWindow, pool: WorkerPool): void {
 
   ipcMain.on(SEND.gpuTaskResult, (_event, result: GpuTaskResult) => {
     gpuBridge.settle(result)
+  })
+
+  // The window frame, native menus and file dialogs follow this rather than
+  // the page, so without it a dark interface sat under a light Windows title
+  // bar whenever the system itself was set to light.
+  ipcMain.on(SEND.themeSource, (_event, source: unknown) => {
+    if (source === 'dark' || source === 'light' || source === 'system') {
+      nativeTheme.themeSource = source
+    }
   })
 
   ipcMain.on(SEND.rendererReady, () => {

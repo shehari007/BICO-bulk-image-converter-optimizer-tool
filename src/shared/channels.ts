@@ -78,6 +78,7 @@ export const EVENT = {
   updateState: 'event:update-state',
   watchStatus: 'event:watch-status',
   windowState: 'event:window-state',
+  fullScreen: 'event:full-screen',
   menuCommand: 'event:menu-command',
   openFiles: 'event:open-files',
   gpuTask: 'event:gpu-task'
@@ -87,7 +88,8 @@ export const EVENT = {
 export const SEND = {
   gpuStatus: 'send:gpu-status',
   gpuTaskResult: 'send:gpu-task-result',
-  rendererReady: 'send:renderer-ready'
+  rendererReady: 'send:renderer-ready',
+  themeSource: 'send:theme-source'
 } as const
 
 export type InvokeChannel = (typeof INVOKE)[keyof typeof INVOKE]

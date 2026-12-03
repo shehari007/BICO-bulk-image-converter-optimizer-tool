@@ -1,5 +1,10 @@
 import { message } from 'antd'
-import { importPaths, thumbnailLoader } from './store/bridge'
+import {
+  discardPendingUpdates,
+  flushPendingUpdates,
+  importPaths,
+  thumbnailLoader
+} from './store/bridge'
 import { useAppStore } from './store/useAppStore'
 import { formatNumber, translate } from './i18n'
 
@@ -50,6 +55,7 @@ export async function pickZipPath(): Promise<void> {
 
 export function clearQueue(): void {
   thumbnailLoader.reset()
+  discardPendingUpdates()
   useAppStore.getState().clearQueue()
 }
 
@@ -61,6 +67,28 @@ export function clearQueue(): void {
  * archive is created before the problem is noticed.
  */
 export async function startConversion(): Promise<void> {
+  await runFiles(null)
+}
+
+/**
+ * Runs only the files that failed last time.
+ *
+ * After a large batch with a handful of failures, converting everything again
+ * to pick those up would rewrite thousands of finished files. This sends just
+ * the failed rows, with whatever settings are on screen now, so a failure that
+ * came from a setting can be fixed and retried in place.
+ */
+export async function retryFailed(): Promise<void> {
+  const failed = useAppStore
+    .getState()
+    .items.filter((item) => item.state === 'failed')
+    .map((item) => item.file.id)
+  if (failed.length === 0) return
+  useAppStore.getState().setPanel(null)
+  await runFiles(failed)
+}
+
+async function runFiles(only: string[] | null): Promise<void> {
   const state = useAppStore.getState()
   const { items, settings } = state
 
@@ -81,12 +109,16 @@ export async function startConversion(): Promise<void> {
   }
 
   const preset = state.presets.find((candidate) => candidate.id === state.activePresetId)
+  const fileIds = only ?? items.map((item) => item.file.id)
 
-  state.resetJobStates()
+  // Anything still buffered belongs to the previous run, and applying it after
+  // the reset would put a stale result back on a row that is about to rerun.
+  flushPendingUpdates()
+  state.resetJobStates(only ?? undefined)
 
   try {
     await window.bico.convert.start({
-      fileIds: items.map((item) => item.file.id),
+      fileIds,
       settings: useAppStore.getState().settings,
       presetName: state.presetDirty ? 'custom' : (preset?.name ?? 'custom')
     })
@@ -105,6 +137,24 @@ export async function togglePause(): Promise<void> {
 export async function cancelConversion(): Promise<void> {
   await window.bico.convert.cancel()
   void message.warning(translate('shell.convert.cancelling'))
+}
+
+/**
+ * The file on disk a finished row produced, if there is one.
+ *
+ * An archive entry is reported by its name inside the ZIP, which is relative
+ * and means nothing to the file manager, so only absolute paths qualify.
+ */
+export function outputPathOf(outputs: readonly { path: string }[]): string | null {
+  const found = outputs.find((output) => /^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(output.path))
+  return found?.path ?? null
+}
+
+/** Shows a finished row's output in the system file manager. */
+export function revealOutput(id: string): void {
+  const item = useAppStore.getState().items.find((candidate) => candidate.file.id === id)
+  const path = item ? outputPathOf(item.outputs) : null
+  if (path) void window.bico.system.revealPath(path)
 }
 
 export function removeSelected(): void {

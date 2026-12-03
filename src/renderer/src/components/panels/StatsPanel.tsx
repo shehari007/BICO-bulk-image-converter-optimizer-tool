@@ -133,7 +133,7 @@ export function HeadlineTile(props: HeadlineTileProps): React.JSX.Element {
       style={{
         padding: '14px 16px',
         border: '1px solid var(--bico-border)',
-        borderRadius: 14,
+        borderRadius: 8,
         background: 'var(--bico-surface-raised)',
         minWidth: 0
       }}
@@ -232,7 +232,7 @@ export function HeadlineGrid(props: StatsSliceProps): React.JSX.Element {
     >
       <HeadlineTile
         icon={<FileImageOutlined />}
-        tone="accent"
+        tone="slate"
         value={n(stats.imagesConverted)}
         label={
           stats.imagesConverted === 1 ? t('stats.headline.imagesOne') : t('stats.headline.images')
@@ -240,7 +240,7 @@ export function HeadlineGrid(props: StatsSliceProps): React.JSX.Element {
       />
       <HeadlineTile
         icon={<HddOutlined />}
-        tone="green"
+        tone="slate"
         value={formatBytes(Math.abs(savedBytes))}
         label={grew ? t('stats.headline.added') : t('stats.headline.saved')}
       />
@@ -252,7 +252,7 @@ export function HeadlineGrid(props: StatsSliceProps): React.JSX.Element {
       />
       <HeadlineTile
         icon={<RocketOutlined />}
-        tone="amber"
+        tone="slate"
         value={n(stats.runs)}
         label={stats.runs === 1 ? t('stats.headline.runsOne') : t('stats.headline.runs')}
       />
@@ -472,7 +472,7 @@ export function BestRunCard(props: StatsSliceProps): React.JSX.Element {
   const best = stats.best
 
   return (
-    <StatsSection icon={<TrophyOutlined />} tone="amber" title={t('stats.best.title')}>
+    <StatsSection icon={<TrophyOutlined />} tone="slate" title={t('stats.best.title')}>
       {best === null ? (
         <Text type="secondary" style={{ fontSize: 12 }}>
           {t('stats.best.none')}

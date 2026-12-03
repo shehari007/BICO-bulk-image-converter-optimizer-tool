@@ -14,12 +14,10 @@ import {
 } from 'antd'
 import {
   ClockCircleOutlined,
-  DatabaseOutlined,
   DeleteOutlined,
   FileTextOutlined,
   FolderOpenOutlined,
   HistoryOutlined,
-  PictureOutlined,
   ReloadOutlined,
   WarningOutlined
 } from '@ant-design/icons'
@@ -191,21 +189,18 @@ export function HistoryPanel(props: HistoryPanelProps): React.JSX.Element {
       <Space orientation="vertical" size={12} style={{ width: '100%' }}>
         <div className="bico-stats">
           <div className="bico-stat">
-            <Glyph size="lg" tone="violet" icon={<HistoryOutlined />} />
             <div className="bico-stat-body">
               <div className="bico-stat-value">{n(totals.runs)}</div>
               <div className="bico-stat-label">{t('history.summary.runs')}</div>
             </div>
           </div>
           <div className="bico-stat">
-            <Glyph size="lg" tone="cyan" icon={<PictureOutlined />} />
             <div className="bico-stat-body">
               <div className="bico-stat-value">{n(totals.images)}</div>
               <div className="bico-stat-label">{t('history.summary.images')}</div>
             </div>
           </div>
           <div className="bico-stat">
-            <Glyph size="lg" tone="green" icon={<DatabaseOutlined />} />
             <div className="bico-stat-body">
               <div className="bico-stat-value">{bytes(totals.saved)}</div>
               <div className="bico-stat-label">{t('history.summary.saved')}</div>
@@ -357,7 +352,7 @@ export function HistoryPanel(props: HistoryPanelProps): React.JSX.Element {
               <Space size={8} wrap>
                 <Button
                   size="small"
-                  icon={<Glyph bare size="sm" tone="amber" icon={<FolderOpenOutlined />} />}
+                  icon={<Glyph bare size="sm" tone="slate" icon={<FolderOpenOutlined />} />}
                   onClick={() => handleOpen(summary.outputLocation)}
                 >
                   {t(OPEN_LABEL_KEY[summary.outputTarget])}

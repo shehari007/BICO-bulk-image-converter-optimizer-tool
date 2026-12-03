@@ -12,6 +12,7 @@ import type {
   ConversionSettings,
   DeepPartial,
   GpuStatus,
+  JobOutput,
   JobUpdate,
   Preset,
   ProbeResult,
@@ -28,12 +29,25 @@ export interface QueueItem {
   file: SourceFile
   thumbnail: string | null
   probe: ProbeResult | null
+  /**
+   * True once the header has been read, whether or not that worked. A null
+   * probe alone cannot tell a file still waiting from one that is unreadable.
+   */
+  inspected: boolean
   state: JobUpdate['state']
   backend: JobUpdate['backend'] | null
   device: string
   outputSize: number
   durationMs: number
+  /** Every file the run wrote for this source, so a row can reveal its result. */
+  outputs: JobOutput[]
   error: string | null
+}
+
+/** What the inspection pass learned about one file. */
+export interface Inspection {
+  thumbnail: string | null
+  probe: ProbeResult | null
 }
 
 export type PanelId =
@@ -91,10 +105,16 @@ interface AppState {
   removeItems(ids: string[]): void
   clearQueue(): void
   select(id: string | null): void
-  setThumbnail(id: string, dataUrl: string | null): void
-  setProbe(id: string, probe: ProbeResult | null): void
-  applyJobUpdate(update: JobUpdate): void
-  resetJobStates(): void
+  /**
+   * Folds a batch of thumbnails, probes and job updates into the queue in one
+   * pass. See the flush in store/bridge.ts for why these never arrive singly.
+   */
+  applyBatch(
+    inspections: ReadonlyMap<string, Inspection>,
+    jobs: ReadonlyMap<string, JobUpdate>
+  ): void
+  /** Returns the given rows, or every row when none are named, to queued. */
+  resetJobStates(ids?: readonly string[]): void
 
   patchSettings(patch: DeepPartial<ConversionSettings>): void
   replaceSettings(settings: ConversionSettings): void
@@ -161,11 +181,13 @@ export const useAppStore = create<AppState>((set) => ({
           file,
           thumbnail: null,
           probe: null,
+          inspected: false,
           state: 'queued',
           backend: null,
           device: '',
           outputSize: 0,
           durationMs: 0,
+          outputs: [],
           error: null
         }))
 
@@ -209,48 +231,73 @@ export const useAppStore = create<AppState>((set) => ({
 
   select: (id) => set({ selectedId: id }),
 
-  setThumbnail: (id, dataUrl) =>
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.file.id === id ? { ...item, thumbnail: dataUrl } : item
-      )
-    })),
+  applyBatch: (inspections, jobs) =>
+    set((state) => {
+      if (inspections.size === 0 && jobs.size === 0) return state
 
-  setProbe: (id, probe) =>
-    set((state) => ({
-      items: state.items.map((item) => (item.file.id === id ? { ...item, probe } : item))
-    })),
+      // One walk over the queue however many rows changed. Rows that did not
+      // change keep their identity, so nothing downstream rerenders for them.
+      let remaining = inspections.size + jobs.size
+      const items = state.items.map((item) => {
+        if (remaining === 0) return item
+        const id = item.file.id
+        const inspection = inspections.get(id)
+        const update = jobs.get(id)
+        if (!inspection && !update) return item
 
-  applyJobUpdate: (update) =>
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.file.id === update.fileId
-          ? {
-              ...item,
-              state: update.state,
-              backend: update.backend,
-              device: update.device,
-              outputSize: update.outputSize,
-              durationMs: update.durationMs,
-              error: update.error
-            }
-          : item
-      )
-    })),
+        let next = item
+        if (inspection) {
+          remaining -= 1
+          next = {
+            ...next,
+            thumbnail: inspection.thumbnail,
+            probe: inspection.probe,
+            inspected: true
+          }
+        }
+        if (update) {
+          remaining -= 1
+          const running = update.state === 'running'
+          next = {
+            ...next,
+            state: update.state,
+            // Which backend takes an image is only decided once it finishes, so
+            // a running row shows no backend rather than a guess.
+            backend: running ? null : update.backend,
+            device: running ? '' : update.device,
+            outputSize: update.outputSize,
+            durationMs: update.durationMs,
+            outputs: update.outputs,
+            error: update.error
+          }
+        }
+        return next
+      })
 
-  resetJobStates: () =>
-    set((state) => ({
-      items: state.items.map((item) => ({
-        ...item,
-        state: 'queued',
-        backend: null,
-        device: '',
-        outputSize: 0,
-        durationMs: 0,
-        error: null
-      })),
-      summary: null
-    })),
+      return { items }
+    }),
+
+  resetJobStates: (ids) =>
+    set((state) => {
+      const only = ids ? new Set(ids) : null
+      return {
+        items: state.items.map((item) =>
+          only && !only.has(item.file.id)
+            ? item
+            : {
+                ...item,
+                state: 'queued',
+                backend: null,
+                device: '',
+                outputSize: 0,
+                durationMs: 0,
+                outputs: [],
+                error: null
+              }
+        ),
+        summary: null
+      }
+    }),
 
   patchSettings: (patch) =>
     set((state) => ({

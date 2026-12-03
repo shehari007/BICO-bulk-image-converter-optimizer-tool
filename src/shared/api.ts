@@ -21,6 +21,7 @@ import type {
   RunProgress,
   RunSummary,
   SystemInfo,
+  ThemeMode,
   ThumbnailResult,
   UpdateInfo,
   WatchConfig,
@@ -46,6 +47,11 @@ export interface BicoApi {
     revealPath(target: string): Promise<void>
     copyText(text: string): Promise<void>
     relaunch(): Promise<void>
+    /**
+     * Tells the operating system which appearance the window chrome should
+     * take: the title bar, native menus and dialogs. `system` follows the OS.
+     */
+    setThemeSource(source: ThemeMode): void
   }
 
   readonly dialog: {
@@ -138,6 +144,8 @@ export interface BicoApi {
     updateState(cb: (info: UpdateInfo) => void): Unsubscribe
     watchStatus(cb: (status: WatchStatus) => void): Unsubscribe
     windowState(cb: (maximised: boolean) => void): Unsubscribe
+    /** macOS hides the traffic lights in full screen, so the title bar reflows. */
+    fullScreen(cb: (fullScreen: boolean) => void): Unsubscribe
     menuCommand(cb: (command: string) => void): Unsubscribe
     openFiles(cb: (paths: string[]) => void): Unsubscribe
     gpuTask(cb: (task: GpuTaskRequest) => void): Unsubscribe

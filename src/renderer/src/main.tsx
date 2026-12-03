@@ -20,6 +20,14 @@ import './styles/global.css'
 const LIGHT_QUERY = '(prefers-color-scheme: light)'
 
 /**
+ * The platform, published for the stylesheet.
+ *
+ * On macOS the toolbar doubles as the title bar and has to leave room for the
+ * traffic lights, which no other platform draws inside the page.
+ */
+document.documentElement.dataset.platform = /Mac/i.test(navigator.userAgent) ? 'mac' : 'other'
+
+/**
  * The operating system colour preference, read as an external store.
  *
  * Mirroring a media query into component state through an effect means the very
@@ -59,6 +67,11 @@ function Shell(): React.JSX.Element {
   useEffect(() => {
     applyCssVariables(palette, base, accent, direction)
   }, [palette, base, accent, direction])
+
+  // The window frame and native dialogs follow the same choice as the page.
+  useEffect(() => {
+    window.bico.system.setThemeSource(mode)
+  }, [mode])
 
   const antdTheme = useMemo(
     () => buildTheme(palette, base, accent, compact),

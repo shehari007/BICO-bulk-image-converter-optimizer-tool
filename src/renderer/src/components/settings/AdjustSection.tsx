@@ -1,11 +1,10 @@
 import { Button, ColorPicker, Slider } from 'antd'
-import { BgColorsOutlined, DashOutlined, LineHeightOutlined, UndoOutlined } from '@ant-design/icons'
+import { UndoOutlined } from '@ant-design/icons'
 import { DEFAULT_SETTINGS } from '@shared/defaults'
 import { cloneDeep } from '@shared/utils'
 import type { AdjustSettings } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
 
 /**
@@ -15,8 +14,6 @@ import { Field, SectionHint, SwitchField } from './Field'
  * all of them at once turns the panel into a wall of sliders nobody reads. Each
  * group of numbers therefore only appears once its parent effect is on.
  */
-
-const TONE = SECTION_TONES.adjust
 
 const NESTED: React.CSSProperties = {
   marginBottom: 10,
@@ -65,8 +62,6 @@ export function AdjustSection(): React.JSX.Element {
       <SwitchField
         label={t('settings.adjust.tint.label')}
         hint={t('settings.adjust.tint.hint')}
-        icon={<BgColorsOutlined />}
-        tone={TONE}
         checked={adjust.tint}
         onChange={(tint) => patchAdjust({ tint })}
       />
@@ -110,12 +105,7 @@ export function AdjustSection(): React.JSX.Element {
 
       <SectionHint>{t('settings.adjust.tone.hint')}</SectionHint>
 
-      <Field
-        label={t('settings.adjust.brightness.label')}
-        icon={<LineHeightOutlined />}
-        tone={TONE}
-        value={adjust.brightness.toFixed(2)}
-      >
+      <Field label={t('settings.adjust.brightness.label')} value={adjust.brightness.toFixed(2)}>
         <Slider
           min={0.2}
           max={3}
@@ -292,8 +282,6 @@ export function AdjustSection(): React.JSX.Element {
       <SwitchField
         label={t('settings.adjust.sharpen.label')}
         hint={t('settings.adjust.sharpen.hint')}
-        icon={<DashOutlined />}
-        tone={TONE}
         checked={adjust.sharpen}
         onChange={(sharpen) => patchAdjust({ sharpen })}
       />

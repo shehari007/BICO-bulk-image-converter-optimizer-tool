@@ -1,12 +1,8 @@
 import { Alert, InputNumber, Segmented, Slider } from 'antd'
-import { BulbOutlined, CompressOutlined } from '@ant-design/icons'
 import type { SizeTargetMode, SmartSettings } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useFormatBytes, useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
-
-const TONE = SECTION_TONES.smart
 
 const MODE_HINT: Record<SizeTargetMode, TranslationKey> = {
   off: 'settings.smart.sizeTarget.offHint',
@@ -26,12 +22,7 @@ export function SmartSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field
-        label={t('settings.smart.sizeTarget.label')}
-        icon={<CompressOutlined />}
-        tone={TONE}
-        hint={t(MODE_HINT[smart.sizeTarget])}
-      >
+      <Field label={t('settings.smart.sizeTarget.label')} hint={t(MODE_HINT[smart.sizeTarget])}>
         <Segmented<SizeTargetMode>
           block
           size="small"
@@ -113,8 +104,6 @@ export function SmartSection(): React.JSX.Element {
       <SwitchField
         label={t('settings.smart.autoFormat.label')}
         hint={t('settings.smart.autoFormat.hint')}
-        icon={<BulbOutlined />}
-        tone={TONE}
         checked={smart.autoFormat}
         onChange={(autoFormat) => patch({ autoFormat })}
       />

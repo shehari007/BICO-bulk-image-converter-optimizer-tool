@@ -20,10 +20,9 @@
     "allowSyntheticDefaultImports": true,
     "noEmit": true,
     "outDir": "./node_modules/.tmp/tsc-web",
-    "baseUrl": ".",
     "paths": {
-      "@shared/*": ["src/shared/*"],
-      "@renderer/*": ["src/renderer/src/*"]
+      "@shared/*": ["./src/shared/*"],
+      "@renderer/*": ["./src/renderer/src/*"]
     }
   },
   "include": [

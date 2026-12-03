@@ -801,7 +801,10 @@ export interface SystemInfo {
     sharp: string
     libvips: string
     simd: boolean
+    /** Threads libvips may use inside a single image. */
     concurrency: number
+    /** Image worker threads the conversion pool is running. */
+    workers: number
     /** Which codecs the bundled libvips was compiled with. */
     formats: Record<string, { input: boolean; output: boolean }>
   }

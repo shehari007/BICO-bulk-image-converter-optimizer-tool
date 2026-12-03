@@ -1,9 +1,7 @@
 import { Button, ColorPicker, InputNumber, Segmented, Slider } from 'antd'
-import { BorderOuterOutlined, ExpandAltOutlined, RotateRightOutlined } from '@ant-design/icons'
 import type { CropSettings, RotateAngle } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
 
 /**
@@ -15,8 +13,6 @@ import { Field, SectionHint, SwitchField } from './Field'
  */
 
 type CropMode = CropSettings['mode']
-
-const TONE = SECTION_TONES.transform
 
 const CROP_MODE_KEYS: { key: TranslationKey; value: CropMode }[] = [
   { key: 'settings.transform.crop.mode.manual', value: 'manual' },
@@ -87,8 +83,6 @@ export function TransformSection(): React.JSX.Element {
 
       <Field
         label={t('settings.transform.rotate.label')}
-        icon={<RotateRightOutlined />}
-        tone={TONE}
         hint={t('settings.transform.rotate.hint')}
       >
         <Segmented<RotateAngle>
@@ -119,8 +113,6 @@ export function TransformSection(): React.JSX.Element {
       <SwitchField
         label={t('settings.transform.crop.enable.label')}
         hint={t('settings.transform.crop.enable.hint')}
-        icon={<ExpandAltOutlined />}
-        tone={TONE}
         checked={crop.enabled}
         onChange={(enabled) => patchCrop({ enabled })}
       />
@@ -253,8 +245,6 @@ export function TransformSection(): React.JSX.Element {
 
       <Field
         label={t('settings.transform.padding.label')}
-        icon={<BorderOuterOutlined />}
-        tone={TONE}
         value={t('settings.value.px', { value: transform.padding })}
         hint={t('settings.transform.padding.hint')}
       >

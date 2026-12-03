@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { App as AntApp, Drawer, Typography } from 'antd'
 import { InboxOutlined } from '@ant-design/icons'
 import { Toolbar } from './components/Toolbar'
@@ -6,16 +6,6 @@ import { StatsStrip } from './components/StatsStrip'
 import { QueueView } from './components/QueueView'
 import { StatusBar } from './components/StatusBar'
 import { SettingsSidebar } from './components/SettingsSidebar'
-import { AboutPanel } from './components/panels/AboutPanel'
-import { DiagnosticsPanel } from './components/panels/DiagnosticsPanel'
-import { HistoryPanel } from './components/panels/HistoryPanel'
-import { PresetsPanel } from './components/panels/PresetsPanel'
-import { PreviewPanel } from './components/panels/PreviewPanel'
-import { StatsPanel } from './components/panels/StatsPanel'
-import { WatchPanel } from './components/panels/WatchPanel'
-import { CommandPalette } from './components/CommandPalette'
-import { SummaryModal } from './components/SummaryModal'
-import { WelcomeScreen } from './components/WelcomeScreen'
 import { connectBridge, importPaths } from './store/bridge'
 import { useAppStore } from './store/useAppStore'
 import { useBreakpoint } from './hooks/useBreakpoint'
@@ -25,6 +15,60 @@ import { startGpuRuntime, stopGpuRuntime } from './gpu'
 import { useLocale, useT } from './i18n'
 
 const { Text, Title } = Typography
+
+/*
+ * Every panel, dialog and the command palette is loaded on first use.
+ *
+ * None of them is on screen at startup, yet together they were a third of the
+ * code Chromium had to parse before the window could paint. Split out, each
+ * arrives from disk in a few milliseconds the first time it is opened, which
+ * is well inside the opening animation.
+ */
+const AboutPanel = lazy(() =>
+  import('./components/panels/AboutPanel').then((m) => ({ default: m.AboutPanel }))
+)
+const DiagnosticsPanel = lazy(() =>
+  import('./components/panels/DiagnosticsPanel').then((m) => ({ default: m.DiagnosticsPanel }))
+)
+const HistoryPanel = lazy(() =>
+  import('./components/panels/HistoryPanel').then((m) => ({ default: m.HistoryPanel }))
+)
+const PresetsPanel = lazy(() =>
+  import('./components/panels/PresetsPanel').then((m) => ({ default: m.PresetsPanel }))
+)
+const PreviewPanel = lazy(() =>
+  import('./components/panels/PreviewPanel').then((m) => ({ default: m.PreviewPanel }))
+)
+const StatsPanel = lazy(() =>
+  import('./components/panels/StatsPanel').then((m) => ({ default: m.StatsPanel }))
+)
+const WatchPanel = lazy(() =>
+  import('./components/panels/WatchPanel').then((m) => ({ default: m.WatchPanel }))
+)
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({ default: m.CommandPalette }))
+)
+const SummaryModal = lazy(() =>
+  import('./components/SummaryModal').then((m) => ({ default: m.SummaryModal }))
+)
+const WelcomeScreen = lazy(() =>
+  import('./components/WelcomeScreen').then((m) => ({ default: m.WelcomeScreen }))
+)
+
+/**
+ * Mounts its child the first time `open` is true and keeps it mounted after.
+ *
+ * Unmounting on close would cut the exit animation short and throw away state
+ * such as a scrolled position, so a panel that has been opened once stays.
+ */
+function OnFirstOpen(props: {
+  open: boolean
+  children: React.ReactNode
+}): React.JSX.Element | null {
+  const [opened, setOpened] = useState(props.open)
+  if (props.open && !opened) setOpened(true)
+  return opened ? <Suspense fallback={null}>{props.children}</Suspense> : null
+}
 
 /**
  * The application shell.
@@ -136,30 +180,39 @@ export function App(): React.JSX.Element {
     >
       <Toolbar />
 
+      {/*
+        The queue is the document and the inspector sits beside it on the inline
+        end, the way an image editor or a design tool lays out its properties:
+        the eye lands on the work first and moves to the controls second.
+      */}
       <div className="bico-body">
-        {!isNarrow && sidebarOpen && (
-          <aside className="bico-sidebar" style={{ width: sidebarWidth }}>
-            {sidebar}
-          </aside>
-        )}
-
         <main className="bico-main">
           <div className="bico-content">
             <StatsStrip />
             <QueueView />
           </div>
-          <StatusBar />
         </main>
+
+        {!isNarrow && sidebarOpen && (
+          <aside
+            className="bico-sidebar"
+            style={{ width: sidebarWidth }}
+            aria-label={t('shell.settings.title')}
+          >
+            {sidebar}
+          </aside>
+        )}
       </div>
+
+      <StatusBar />
 
       <Drawer
         open={isNarrow && sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        // This drawer replaces the docked sidebar, which sits on the inline
-        // start of the window, so it is the mirror image of the panels that
-        // open on the inline end. antd only flips the drawer's own styling for
-        // a right to left language, never the placement it was given.
-        placement={direction === 'rtl' ? 'right' : 'left'}
+        // The drawer stands in for the docked inspector, which sits on the
+        // inline end of the window. antd only flips a drawer's own styling for a
+        // right to left language, never the placement it was given.
+        placement={direction === 'rtl' ? 'left' : 'right'}
         size={Math.min(sidebarWidth + 20, window.innerWidth - 40)}
         title={t('shell.settings.title')}
         styles={{ body: { padding: 0, display: 'flex', flexDirection: 'column' } }}
@@ -179,16 +232,36 @@ export function App(): React.JSX.Element {
         </div>
       )}
 
-      <AboutPanel open={openPanel === 'about'} onClose={closePanel} />
-      <DiagnosticsPanel open={openPanel === 'diagnostics'} onClose={closePanel} />
-      <HistoryPanel open={openPanel === 'history'} onClose={closePanel} />
-      <PresetsPanel open={openPanel === 'presets'} onClose={closePanel} />
-      <PreviewPanel open={openPanel === 'preview'} onClose={closePanel} />
-      <StatsPanel open={openPanel === 'stats'} onClose={closePanel} />
-      <WatchPanel open={openPanel === 'watch'} onClose={closePanel} />
-      <CommandPalette open={openPanel === 'palette'} onClose={closePanel} />
-      <SummaryModal open={openPanel === 'summary'} onClose={closePanel} />
-      <WelcomeScreen open={showWelcome} onClose={() => setWelcomeDismissed(true)} />
+      <OnFirstOpen open={openPanel === 'about'}>
+        <AboutPanel open={openPanel === 'about'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'diagnostics'}>
+        <DiagnosticsPanel open={openPanel === 'diagnostics'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'history'}>
+        <HistoryPanel open={openPanel === 'history'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'presets'}>
+        <PresetsPanel open={openPanel === 'presets'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'preview'}>
+        <PreviewPanel open={openPanel === 'preview'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'stats'}>
+        <StatsPanel open={openPanel === 'stats'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'watch'}>
+        <WatchPanel open={openPanel === 'watch'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'palette'}>
+        <CommandPalette open={openPanel === 'palette'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={openPanel === 'summary'}>
+        <SummaryModal open={openPanel === 'summary'} onClose={closePanel} />
+      </OnFirstOpen>
+      <OnFirstOpen open={showWelcome}>
+        <WelcomeScreen open={showWelcome} onClose={() => setWelcomeDismissed(true)} />
+      </OnFirstOpen>
     </div>
   )
 }

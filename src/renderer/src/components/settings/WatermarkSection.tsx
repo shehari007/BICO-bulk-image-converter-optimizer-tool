@@ -16,8 +16,6 @@ import {
   ArrowUpOutlined,
   BorderInnerOutlined,
   CloseOutlined,
-  FontSizeOutlined,
-  HighlightOutlined,
   PictureOutlined,
   RadiusBottomleftOutlined,
   RadiusBottomrightOutlined,
@@ -27,10 +25,7 @@ import {
 import type { GravityPosition, WatermarkKind, WatermarkSettings } from '@shared/types'
 import { useAppStore } from '../../store/useAppStore'
 import { useT, type TranslationKey } from '../../i18n'
-import { SECTION_TONES } from '../Glyph'
 import { Field, SectionHint, SwitchField } from './Field'
-
-const TONE = SECTION_TONES.watermark
 
 /**
  * The nine anchor points, in reading order so the array maps straight onto a
@@ -93,7 +88,7 @@ export function WatermarkSection(): React.JSX.Element {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <Field label={t('settings.watermark.kind.label')} icon={<HighlightOutlined />} tone={TONE}>
+      <Field label={t('settings.watermark.kind.label')}>
         <Segmented<WatermarkKind>
           block
           value={watermark.kind}
@@ -131,8 +126,6 @@ export function WatermarkSection(): React.JSX.Element {
 
           <Field
             label={t('settings.watermark.fontSize.label')}
-            icon={<FontSizeOutlined />}
-            tone={TONE}
             hint={t('settings.watermark.fontSize.hint')}
           >
             <InputNumber<number>
